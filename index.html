@@ -1,11 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#10b981" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="manifest" href="manifest.webmanifest" />
   <title>CutScript Pro — Batch Silence Remover 0-Upload (DaVinci / Premiere / CapCut)</title>
   <style>
     :root {
@@ -46,6 +43,7 @@
     .hidden { display: none !important; }
     .mono { font-family: var(--mono); }
 
+    /* Container: horizontal padding ONLY via padding-inline so main never overrides it */
     .container {
       width: 100%;
       max-width: 1280px;
@@ -53,6 +51,7 @@
       padding-inline: 16px;
     }
 
+    /* Header (non-sticky on mobile to preserve viewport height) */
     header {
       background: rgba(13, 17, 25, 0.96);
       border-bottom: 1px solid var(--border);
@@ -83,6 +82,7 @@
     }
     .actions > label[for="fileInput"] { grid-column: 1 / -1; justify-content: center; }
 
+    /* Touch-friendly Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       min-height: 40px; padding: 8px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
@@ -103,12 +103,14 @@
     .btn-white { background: #fff; color: #090c12; border-color: #fff; }
     .btn-white:hover { background: #e2e8f0; }
 
+    /* Main uses padding-block ONLY so .container padding-inline is preserved */
     main { flex: 1; padding-block: 16px 32px; display: flex; flex-direction: column; gap: 14px; }
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
       min-width: 0; overflow: hidden;
     }
 
+    /* Hero */
     .hero {
       background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(34,211,238,0.05), var(--panel));
       border: 1px solid rgba(16,185,129,0.28); border-radius: 12px; padding: 14px;
@@ -117,6 +119,7 @@
     .hero h2 { margin: 0; font-size: 14px; font-weight: 600; color: #fff; line-height: 1.35; }
     .hero p { margin: 4px 0 0; font-size: 12px; color: #cbd5e1; line-height: 1.45; }
 
+    /* Toast */
     .toast {
       border-radius: 10px; border: 1px solid; padding: 10px 14px; font-size: 12px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -124,6 +127,7 @@
     .toast-info { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: #6ee7b7; }
     .toast-error { background: rgba(244,63,94,0.1); border-color: rgba(244,63,94,0.3); color: #fda4af; }
 
+    /* Dropzone */
     .dropzone { border: 1px dashed #334155; transition: 0.15s; }
     .dropzone.dragover { border-color: var(--emerald); background: rgba(16,185,129,0.06); }
     .drop-inner { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
@@ -141,13 +145,16 @@
     }
     .progress-fill { height: 100%; background: var(--emerald); width: 0%; transition: width 0.15s; }
 
+    /* KPIs */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0; }
     .kpi-val { font-family: var(--mono); font-size: 16px; font-weight: 600; color: #fff; margin: 4px 0 0; }
 
+    /* Workspace Grid */
     .workspace-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
     .col-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
+    /* Waveform */
     .wave-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
     .dot-kept { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: rgba(16,185,129,0.4); border: 1px solid var(--emerald); }
@@ -167,6 +174,7 @@
     }
     .zoom-btn.active { background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
 
+    /* Export Grid */
     .export-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .export-btn {
       display: flex; align-items: center; justify-content: space-between; text-align: left;
@@ -216,6 +224,7 @@
     }
     svg.ico { width: 15px; height: 15px; flex-shrink: 0; }
 
+    /* Small Tablet (>= 640px) */
     @media (min-width: 640px) {
       .container { padding-inline: 24px; }
       .actions { display: flex; flex-wrap: wrap; width: auto; }
@@ -228,6 +237,7 @@
       #sourceDirInput { flex: 1; min-width: 200px; }
     }
 
+    /* Tablet (>= 768px) */
     @media (min-width: 768px) {
       header { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px); }
       .header-inner { flex-direction: row; align-items: center; justify-content: space-between; padding-block: 12px; }
@@ -238,6 +248,7 @@
       .shortcuts-hint { display: inline; }
     }
 
+    /* Desktop Studio (>= 1024px) */
     @media (min-width: 1024px) {
       .container { padding-inline: 32px; }
       .btn { min-height: 34px; padding: 7px 12px; white-space: nowrap; }
@@ -273,18 +284,17 @@
         <div>
           <div class="brand-title">
             <h1>CutScript</h1>
-            <span id="planBadge" class="badge">Free (&le; 5 min)</span>
+            <span id="planBadge" class="badge">Gratuit (&le; 5 min)</span>
           </div>
           <p class="brand-sub" data-i18n="brandSub">For OBS educators, podcasters &amp; DaVinci / CapCut creators</p>
         </div>
       </div>
 
       <div class="actions">
-        <button id="btnInstallPwa" type="button" class="btn hidden" data-i18n="btnInstall">Install App</button>
         <button id="btnLangToggle" type="button" class="btn mono" title="Switch language (EN / FR)">EN / FR</button>
         <button id="btnUpgrade" type="button" class="btn btn-amber">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
-          <span id="btnUpgradeLabel">Go Pro ($39)</span>
+          <span id="btnUpgradeLabel">Passer Pro (39 €)</span>
         </button>
         <button id="btnDemo" type="button" class="btn">
           <svg class="ico" style="color:#10b981" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
@@ -300,6 +310,7 @@
   </header>
 
   <main class="container">
+    <!-- Hero Banner -->
     <section id="heroBanner" class="hero">
       <div>
         <h2 data-i18n="heroTitle">Cut 10 OBS or camera takes at once — no account, no upload, no subscription.</h2>
@@ -307,15 +318,17 @@
       </div>
       <div style="display:flex;align-items:center;gap:8px">
         <button id="btnOpenPricingFromHero" type="button" class="btn btn-white" data-i18n="heroCta">Pro License $39</button>
-        <button id="btnDismissHero" type="button" class="btn" title="Dismiss" style="padding:6px">✕</button>
+        <button id="btnDismissHero" type="button" class="btn" title="Masquer" style="padding:6px">✕</button>
       </div>
     </section>
 
+    <!-- Toast -->
     <div id="statusToast" class="toast toast-info hidden">
       <span id="statusToastText"></span>
       <button id="closeToast" type="button" style="background:none;border:none;color:inherit;font-size:14px">✕</button>
     </div>
 
+    <!-- Dropzone -->
     <section id="dropZone" class="card dropzone">
       <div class="drop-inner">
         <div class="drop-left">
@@ -335,13 +348,14 @@
 
       <div id="scanProgressWrap" class="progress-wrap hidden">
         <div style="display:flex;justify-content:space-between;font-size:12px">
-          <span id="scanProgressLabel" style="color:var(--emerald);font-weight:500">Scanning...</span>
+          <span id="scanProgressLabel" style="color:var(--emerald);font-weight:500">Analyse en cours...</span>
           <button id="btnCancelScan" type="button" style="background:none;border:none;color:var(--rose);font-size:12px;font-weight:600" data-i18n="cancel">Cancel</button>
         </div>
         <div class="progress-track"><div id="scanProgressBar" class="progress-fill"></div></div>
       </div>
     </section>
 
+    <!-- KPIs -->
     <section class="kpi-grid">
       <div class="card">
         <p class="kpi-label" data-i18n="kpiOriginal">Original Duration</p>
@@ -361,8 +375,10 @@
       </div>
     </section>
 
+    <!-- Workspace -->
     <section class="workspace-grid">
       <div class="col-stack">
+        <!-- Waveform -->
         <div class="card">
           <div class="wave-header">
             <div class="legend">
@@ -385,9 +401,9 @@
           <div class="transport">
             <div class="transport-left">
               <button id="btnPlay" type="button" disabled class="btn btn-primary">
-                <span id="playLabel">▶ Play</span>
+                <span id="playLabel">▶ Lire</span>
               </button>
-              <button id="btnStop" type="button" disabled class="btn" title="Restart">↺</button>
+              <button id="btnStop" type="button" disabled class="btn" title="Revenir au début">↺</button>
               <span id="timeDisplay" class="time-pill">00:00.0 / 00:00.0</span>
               <span class="shortcuts-hint" data-i18n="shortcuts">Space: Play/Pause · ←/→: ±1s</span>
             </div>
@@ -398,17 +414,18 @@
           </div>
         </div>
 
+        <!-- Batch Queue Card (shown when 1+ files loaded) -->
         <div id="batchCard" class="card hidden">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
             <div>
-              <h2 style="margin:0;font-size:14px;color:#fff">Batch Queue (<span id="batchCount">0</span>)</h2>
+              <h2 style="margin:0;font-size:14px;color:#fff">File Batch (<span id="batchCount">0</span> rushs · <span id="batchTotalSaved" style="color:var(--cyan)">0s économisés</span>)</h2>
               <p style="margin:2px 0 0;font-size:11px;color:var(--muted)" data-i18n="batchSub">Click any clip to inspect its timeline, or export the entire queue as .zip.</p>
             </div>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px">
               <select id="batchFormatSelect" class="input-box mono" style="padding:5px 8px;font-size:11px">
                 <option value="fcpxml">Format .fcpxml (DaVinci)</option>
                 <option value="premiere">Format .xml (Premiere/CapCut)</option>
-                <option value="edl">Format .edl (Universal)</option>
+                <option value="edl">Format .edl (Universel)</option>
               </select>
               <button id="btnExportBatchZip" type="button" disabled class="btn btn-primary" style="font-size:11px;padding:6px 10px" data-i18n="exportBatchZip">Export All (.zip)</button>
             </div>
@@ -416,6 +433,7 @@
           <div id="batchList" class="scroll-list"></div>
         </div>
 
+        <!-- Export Card -->
         <div class="card" style="display:flex;flex-direction:column;gap:12px">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
             <div>
@@ -440,7 +458,7 @@
 
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#0b0f17;padding:8px 10px;border-radius:8px;border:1px solid var(--border)">
             <label for="sourceDirInput" style="font-size:11px;color:#cbd5e1;font-weight:500" data-i18n="sourceDirLabel">Source Folder (auto-relink):</label>
-            <input id="sourceDirInput" type="text" placeholder="Ex: /Users/hakim/Videos/ or D:\OBS\" class="input-box mono" style="flex:1;min-width:0" />
+            <input id="sourceDirInput" type="text" placeholder="Ex: /Users/hakim/Videos/ ou D:\Cours_OBS\" class="input-box mono" style="flex:1;min-width:0" />
           </div>
 
           <div class="export-grid">
@@ -453,7 +471,7 @@
               <span>↓</span>
             </button>
             <button id="btnExportEdl" type="button" disabled class="export-btn">
-              <div><p class="export-title">Universal CMX 3600</p><p class="export-sub">.edl (DF / NDF)</p></div>
+              <div><p class="export-title">Universel CMX 3600</p><p class="export-sub">.edl (DF / NDF)</p></div>
               <span>↓</span>
             </button>
           </div>
@@ -463,21 +481,23 @@
             <ol style="margin:8px 0 0;padding-left:18px;color:var(--muted);line-height:1.55">
               <li data-i18n="guideStep1"><strong>Export:</strong> Download <code>.fcpxml</code> (DaVinci Resolve / Final Cut) or <code>.xml</code> (Premiere / CapCut Desktop).</li>
               <li data-i18n="guideStep2"><strong>Import Timeline:</strong> In DaVinci Resolve: <code>File → Import → Timeline...</code> (or <code>File → Import...</code> in Premiere / CapCut).</li>
-              <li data-i18n="guideStep3"><strong>Relink Media:</strong> If your Source Folder wasn’t set, simply point your editor to your original video folder once.</li>
+              <li data-i18n="guideStep3"><strong>Relink Media:</strong> If your Source Folder wasn't set, simply point your editor to your original video folder once.</li>
             </ol>
           </details>
         </div>
 
+        <!-- Video Preview -->
         <div id="videoCard" class="card hidden">
           <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px">
             <span style="color:#cbd5e1;font-weight:500" data-i18n="videoPreview">Synced Video Preview</span>
-            <span class="mono" style="color:var(--emerald);font-size:11px">Auto-Skip</span>
+            <span class="mono" style="color:var(--emerald);font-size:11px">Auto-Skip actif</span>
           </div>
           <video id="videoPlayer" style="width:100%;max-height:256px;border-radius:8px;background:#000" playsinline></video>
         </div>
         <audio id="audioFallbackPlayer" class="hidden"></audio>
       </div>
 
+      <!-- Right Sidebar -->
       <div class="col-stack">
         <div class="card" style="display:flex;flex-direction:column;gap:12px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
@@ -530,16 +550,17 @@
         <div class="card" style="display:flex;flex-direction:column;gap:10px;flex:1">
           <div style="display:flex;align-items:center;justify-content:space-between">
             <h2 style="margin:0;font-size:14px;color:#fff" data-i18n="keptSegments">Kept Segments</h2>
-            <span id="segmentsBadge" class="mono" style="font-size:11px;color:var(--muted)">0 cuts</span>
+            <span id="segmentsBadge" class="mono" style="font-size:11px;color:var(--muted)">0 coupes</span>
           </div>
           <div id="segmentsList" class="scroll-list">
-            <p style="font-size:12px;color:var(--dim);text-align:center;padding:24px 0;margin:0">Load media to inspect segments.</p>
+            <p style="font-size:12px;color:var(--dim);text-align:center;padding:24px 0;margin:0">Charge un ou plusieurs médias pour voir les segments.</p>
           </div>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- License Modal -->
   <div id="licenseModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:flex-start">
@@ -554,7 +575,7 @@
         <span data-i18n="paywallMsg">Batch .zip export and clips longer than 5 min require a Pro license.</span>
       </div>
 
-      <a id="btnBuyPro" href="https://gumroad.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="justify-content:center;padding:10px">
+      <a id="btnBuyPro" href="https://whop.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="justify-content:center;padding:10px">
         <span data-i18n="buyPro">Get Pro Key ($39 lifetime)</span>
       </a>
       <button id="btnExport5MinPreview" type="button" class="btn hidden" style="justify-content:center">
@@ -567,7 +588,7 @@
           <input id="licenseKeyInput" type="text" placeholder="CUTSCRIPT-PRO-TEST" class="input-box mono" style="flex:1" />
           <button id="btnActivateLicense" type="button" class="btn" data-i18n="activateBtn">Activate</button>
         </div>
-        <p id="licenseFeedback" style="margin:0;font-size:11px;color:var(--dim)">Demo key: <span class="mono" style="color:#cbd5e1">CUTSCRIPT-PRO-TEST</span></p>
+        <p id="licenseFeedback" style="margin:0;font-size:11px;color:var(--dim)">Clé démo : <span class="mono" style="color:#cbd5e1">CUTSCRIPT-PRO-TEST</span></p>
       </div>
     </div>
   </div>
@@ -575,8 +596,9 @@
   <script>
     const LICENSE_CONFIG = {
       freeLimitSec: 300,
-      gumroadProductId: '',
-      checkoutUrl: 'https://gumroad.com',
+      provider: 'whop',
+      verifyEndpoint: '/api/verify-license',
+      checkoutUrl: 'https://whop.com',
       demoKey: 'CUTSCRIPT-PRO-TEST',
     };
 
@@ -600,7 +622,7 @@
 
     const state = {
       audioCtx: null,
-      batch: [],
+      batch: [],       // Array of { id, clipName, duration, sampleRate, channels, rmsDb, segments, silences, audioBuffer, mediaUrl, isVideo, useMediaElement }
       activeId: null,
       binDuration: 0.01,
       thresholdDb: -34,
@@ -621,13 +643,11 @@
       isPro: false,
       pendingExportType: null,
       lang: 'en',
-      deferredInstallPrompt: null,
     };
 
     const I18N = {
       en: {
         brandSub: 'For OBS educators, podcasters & DaVinci / CapCut creators',
-        btnInstall: 'Install App',
         btnDemo: 'Demo Audio',
         btnImport: 'Import Clips (Batch)',
         heroTitle: 'Cut 10 OBS or camera takes at once — no account, no upload, no subscription.',
@@ -665,7 +685,12 @@
         modalTitle: 'CutScript Pro — Lifetime License',
         modalSub: '$39 one-time · Batch .zip export & unlimited length',
         paywallMsg: 'Batch .zip export and clips longer than 5 min require a Pro license.',
-        buyPro: 'Get Pro Key ($39 lifetime)',
+        buyPro: 'Get Pro Key on Whop ($39 lifetime)',
+        enterLicenseKey: 'Enter a valid license key.',
+        verifyingLicense: 'Verifying Whop license...',
+        licenseNotConfigured: 'Whop API not configured on Vercel yet. Use CUTSCRIPT-PRO-TEST to test.',
+        licenseNetworkErr: 'Verification error. Check your connection and try again.',
+        licenseInvalid: 'Invalid or inactive Whop key. Use CUTSCRIPT-PRO-TEST to test.',
         exportPreview: 'Export Free Preview (first 5 min)',
         activateLabel: 'Activate existing license key:',
         activateBtn: 'Activate',
@@ -690,7 +715,6 @@
       },
       fr: {
         brandSub: 'Pour formateurs OBS, podcasteurs & créateurs DaVinci / CapCut',
-        btnInstall: 'Installer l’app',
         btnDemo: 'Audio de démo',
         btnImport: 'Importer rushs (Batch)',
         heroTitle: 'Coupez 10 rushs OBS ou caméra d’un coup — sans compte, sans upload, sans abonnement.',
@@ -728,7 +752,12 @@
         modalTitle: 'CutScript Pro — Licence à vie',
         modalSub: '39 € une seule fois · Export Batch .zip & rushs illimités',
         paywallMsg: 'L’export Batch .zip et les médias de plus de 5 min nécessitent la licence Pro.',
-        buyPro: 'Obtenir ma clé Pro (39 € à vie)',
+        buyPro: 'Obtenir ma clé Pro sur Whop (39 $ à vie)',
+        enterLicenseKey: 'Entre une clé de licence valide.',
+        verifyingLicense: 'Vérification de la licence Whop...',
+        licenseNotConfigured: 'Clé API Whop non configurée sur Vercel. Utilise CUTSCRIPT-PRO-TEST pour tester.',
+        licenseNetworkErr: 'Erreur de vérification. Vérifie ta connexion et réessaie.',
+        licenseInvalid: 'Clé Whop invalide ou inactive. Utilise CUTSCRIPT-PRO-TEST pour tester.',
         exportPreview: 'Exporter l’aperçu gratuit (5 premières min.)',
         activateLabel: 'Activer une clé existante :',
         activateBtn: 'Activer',
@@ -752,7 +781,6 @@
         toastProOk: 'Licence CutScript Pro activée ! Export Batch & illimité débloqués.',
       }
     };
-
     function t(key, ...args) {
       const dict = I18N[state.lang] || I18N.en;
       const val = dict[key];
@@ -825,28 +853,9 @@
       btnActivateLicense: document.getElementById('btnActivateLicense'),
       licenseFeedback: document.getElementById('licenseFeedback'),
       btnLangToggle: document.getElementById('btnLangToggle'),
-      btnInstallPwa: document.getElementById('btnInstallPwa'),
     };
 
     el.btnBuyPro.href = LICENSE_CONFIG.checkoutUrl;
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      state.deferredInstallPrompt = e;
-      el.btnInstallPwa.classList.remove('hidden');
-    });
-
-    el.btnInstallPwa.addEventListener('click', async () => {
-      if (!state.deferredInstallPrompt) return;
-      state.deferredInstallPrompt.prompt();
-      const { outcome } = await state.deferredInstallPrompt.userChoice;
-      state.deferredInstallPrompt = null;
-      if (outcome === 'accepted') el.btnInstallPwa.classList.add('hidden');
-    });
-
-    if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
 
     function activeItem() {
       return state.batch.find(item => item.id === state.activeId) || null;
@@ -925,7 +934,7 @@
     el.btnActivateLicense.addEventListener('click', async () => {
       const key = (el.licenseKeyInput.value || '').trim();
       if (!key) {
-        el.licenseFeedback.textContent = 'Enter a valid key.';
+        el.licenseFeedback.textContent = t('enterLicenseKey');
         el.licenseFeedback.style.color = '#fda4af';
         return;
       }
@@ -933,26 +942,37 @@
       let valid = false;
       if (key === LICENSE_CONFIG.demoKey) {
         valid = true;
-      } else if (LICENSE_CONFIG.gumroadProductId) {
+      } else {
         el.btnActivateLicense.disabled = true;
-        el.licenseFeedback.textContent = 'Verifying Gumroad...';
+        el.licenseFeedback.textContent = t('verifyingLicense');
+        el.licenseFeedback.style.color = '#94a3b8';
         try {
-          const resp = await fetch('https://api.gumroad.com/v2/licenses/verify', {
+          const resp = await fetch(LICENSE_CONFIG.verifyEndpoint, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams({ product_id: LICENSE_CONFIG.gumroadProductId, license_key: key }),
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ licenseKey: key }),
           });
-          const data = await resp.json();
-          valid = Boolean(data && data.success && !data.purchase?.refunded && !data.purchase?.chargebacked);
+          const data = await resp.json().catch(() => ({}));
+          if (resp.status === 503 && data.error === 'WHOP_API_KEY_NOT_CONFIGURED') {
+            el.licenseFeedback.textContent = t('licenseNotConfigured');
+            el.licenseFeedback.style.color = '#fde68a';
+            el.btnActivateLicense.disabled = false;
+            return;
+          }
+          if (!resp.ok) {
+            el.licenseFeedback.textContent = t('licenseNetworkErr');
+            el.licenseFeedback.style.color = '#fda4af';
+            el.btnActivateLicense.disabled = false;
+            return;
+          }
+          valid = Boolean(data && data.valid);
         } catch (_) {
-          el.licenseFeedback.textContent = 'Gumroad network error.';
+          el.licenseFeedback.textContent = t('licenseNetworkErr');
           el.licenseFeedback.style.color = '#fda4af';
           el.btnActivateLicense.disabled = false;
           return;
         }
         el.btnActivateLicense.disabled = false;
-      } else {
-        valid = /^CUTSCRIPT-[A-Z0-9]{4,}-[A-Z0-9]{4,}$/i.test(key);
       }
 
       if (valid) {
@@ -962,22 +982,22 @@
         el.licenseModal.classList.add('hidden');
         showToast(t('toastProOk'));
         if (state.pendingExportType) {
-          const type = state.pendingExportType;
+          const pending = state.pendingExportType;
           state.pendingExportType = null;
-          if (type === 'batch_zip') exportBatchZip();
-          else executeExport(activeItem(), type, false);
+          if (pending === 'batch_zip') exportBatchZip();
+          else executeExport(activeItem(), pending, false);
         }
       } else {
-        el.licenseFeedback.textContent = 'Invalid key. Try CUTSCRIPT-PRO-TEST.';
+        el.licenseFeedback.textContent = t('licenseInvalid');
         el.licenseFeedback.style.color = '#fda4af';
       }
     });
 
     el.btnExport5MinPreview.addEventListener('click', () => {
-      const type = state.pendingExportType;
+      const t = state.pendingExportType;
       state.pendingExportType = null;
       el.licenseModal.classList.add('hidden');
-      if (type && type !== 'batch_zip') executeExport(activeItem(), type, true);
+      if (t && t !== 'batch_zip') executeExport(activeItem(), t, true);
     });
 
     function showToast(msg, type = 'info') {
@@ -1118,7 +1138,7 @@
         frameCursor += framesInSlice;
         const pct = Math.min(100, Math.round((frameCursor / totalFrames) * 100));
         el.scanProgressBar.style.width = `${pct}%`;
-        el.scanProgressLabel.textContent = `WAV 0-RAM : ${pct} %`;
+        el.scanProgressLabel.textContent = `Lecture WAV 0-RAM : ${pct} %`;
         await new Promise(r => setTimeout(r, 0));
       }
       el.scanProgressWrap.classList.add('hidden');
@@ -1158,7 +1178,7 @@
           lastBin = curBin;
           const pct = Math.min(100, Math.round((mediaEl.currentTime / duration) * 100));
           el.scanProgressBar.style.width = `${pct}%`;
-          el.scanProgressLabel.textContent = `Streaming 16x : ${pct} %`;
+          el.scanProgressLabel.textContent = `Scan streaming 16x : ${pct} %`;
           if (mediaEl.ended || mediaEl.currentTime >= duration - 0.05) { cleanup(); resolve({ rmsDb, duration }); return; }
           requestAnimationFrame(step);
         };
@@ -1166,6 +1186,7 @@
       });
     }
 
+    // Dual-threshold hysteresis speech detection (Attack = thresholdDb, Release = thresholdDb - 4 dB)
     function computeSegmentsForItem(item) {
       if (!item || !item.rmsDb) return;
       const bins = item.rmsDb;
@@ -1176,6 +1197,7 @@
       const minSpeechSec = state.minSpeechMs / 1000;
       const paddingSec = state.paddingMs / 1000;
 
+      // Hysteresis state machine: active speech stays active until signal drops below releaseDb
       const isSpeechRaw = new Uint8Array(n);
       let speaking = false;
       for (let b = 0; b < n; b++) {
@@ -1184,6 +1206,7 @@
         isSpeechRaw[b] = speaking ? 1 : 0;
       }
 
+      // Bridge short silent gaps (< minSilenceBins)
       let i = 0;
       while (i < n) {
         if (isSpeechRaw[i] === 0) {
@@ -1196,6 +1219,7 @@
         } else i++;
       }
 
+      // Extract segments >= minSpeechSec and apply padding
       const rawSegments = [];
       let inSeg = false, segStart = 0;
       for (let b = 0; b < n; b++) {
@@ -1244,6 +1268,7 @@
     function renderBatchList() {
       if (state.batch.length === 0) { el.batchCard.classList.add('hidden'); return; }
       el.batchCard.classList.remove('hidden');
+      el.batchCount.textContent = String(state.batch.length);
       let totalSaved = 0;
       state.batch.forEach(it => {
         const kept = it.segments.filter(s => s.enabled).reduce((a, s) => a + (s.end - s.start), 0);
@@ -1259,8 +1284,8 @@
         return `
           <div class="batch-row ${isAct ? 'active' : ''}">
             <button type="button" data-select-batch="${it.id}" class="seg-seek">
-              <span style="font-weight:600;color:#fff">${escapeXml(it.clipName)}</span>
-              <span class="mono" style="font-size:11px;color:var(--muted)">${formatTime(it.duration)} → <span style="color:var(--emerald)">${formatTime(kept)}</span> (${activeSegs.length})</span>
+              <span style="font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeXml(it.clipName)}</span>
+              <span class="mono" style="font-size:11px;color:var(--muted)">${formatTime(it.duration)} → <span style="color:var(--emerald)">${formatTime(kept)}</span> (${activeSegs.length} clips)</span>
             </button>
           </div>
         `;
@@ -1296,7 +1321,7 @@
       el.btnPlay.disabled = false;
       el.btnStop.disabled = false;
       el.fileName.textContent = item.clipName;
-      el.fileMeta.textContent = `${item.sampleRate} Hz · ${item.channels} ch · ${formatTime(item.duration)}`;
+      el.fileMeta.textContent = `${item.sampleRate} Hz · ${item.channels} canal(aux) · ${formatTime(item.duration)}`;
       renderBatchList();
       updateStatsAndList();
       drawWaveform();
@@ -1314,7 +1339,7 @@
       el.statCut.textContent = formatTime(keptDuration);
       el.statSaved.textContent = `${savedSec.toFixed(1)}s (${savedPct} %)`;
       el.statSegments.textContent = `${active.length} / ${item.segments.length}`;
-      el.segmentsBadge.textContent = `${item.silences.length} cuts`;
+      el.segmentsBadge.textContent = `${item.silences.length} coupe${item.silences.length > 1 ? 's' : ''}`;
       el.timeDisplay.textContent = `${formatTime(state.currentTime)} / ${formatTime(item.duration)}`;
 
       const canExport = active.length > 0 && item.duration > 0;
@@ -1324,7 +1349,7 @@
       el.btnAutoCalibrate.disabled = !item.rmsDb || item.rmsDb.length === 0;
 
       if (item.segments.length === 0) {
-        el.segmentsList.innerHTML = `<p style="font-size:12px;color:var(--dim);text-align:center;padding:24px 0;margin:0">${t('noSegs')}</p>`;
+        el.segmentsList.innerHTML = '<p style="font-size:12px;color:var(--dim);text-align:center;padding:24px 0;margin:0">Aucun segment détecté.</p>';
         return;
       }
 
@@ -1334,7 +1359,7 @@
             <span><span class="mono" style="color:var(--emerald);margin-right:6px">#${idx + 1}</span><span class="mono">${formatTime(seg.start)} → ${formatTime(seg.end)}</span></span>
             <span class="mono" style="font-size:11px;color:var(--muted)">${(seg.end - seg.start).toFixed(2)}s</span>
           </button>
-          <button type="button" data-toggle-id="${seg.id}" class="seg-toggle" title="Toggle" style="background:none;border:none;color:var(--muted);font-size:12px">
+          <button type="button" data-toggle-id="${seg.id}" class="seg-toggle" title="Exclure/Inclure" style="background:none;border:none;color:var(--muted);font-size:12px">
             ${seg.enabled ? '👁' : '🚫'}
           </button>
         </div>
@@ -1358,7 +1383,7 @@
       const item = activeItem();
       const canvas = el.waveCanvas;
       const wrapper = el.waveScroll;
-      const baseWidth = Math.max(280, wrapper.clientWidth - 2);
+      const baseWidth = Math.max(300, wrapper.clientWidth - 2);
       const width = Math.round(baseWidth * state.zoom);
       const height = window.innerWidth >= 1024 ? 212 : 164;
       const dpr = window.devicePixelRatio || 1;
@@ -1401,8 +1426,8 @@
         const binIdx = Math.min(bins.length - 1, Math.floor(x * step));
         const norm = Math.max(0.02, (bins[binIdx] + 65) / 65);
         const barH = Math.min(height - 16, norm * (height - 20));
-        const tBin = binIdx * state.binDuration;
-        ctx.fillStyle = activeSegs.some(s => tBin >= s.start && tBin <= s.end) ? '#10b981' : '#64748b';
+        const t = binIdx * state.binDuration;
+        ctx.fillStyle = activeSegs.some(s => t >= s.start && t <= s.end) ? '#10b981' : '#64748b';
         ctx.fillRect((x / barCount) * width, midY - barH / 2, Math.max(1, width / barCount - 0.5), barH);
       }
 
@@ -1443,10 +1468,10 @@
       drawWaveform();
     }
 
-    function findNextKeptTime(item, curT) {
+    function findNextKeptTime(item, t) {
       for (const seg of item.segments.filter(s => s.enabled)) {
-        if (curT >= seg.start && curT < seg.end - 0.01) return curT;
-        if (seg.start > curT) return seg.start;
+        if (t >= seg.start && t < seg.end - 0.01) return t;
+        if (seg.start > t) return seg.start;
       }
       return null;
     }
@@ -1556,7 +1581,7 @@
     document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const p = PRESETS[btn.dataset.preset];
-        if (p) { applyParams(p); showToast(`Preset: ${btn.textContent}`); }
+        if (p) { applyParams(p); showToast(`Preset « ${btn.textContent} » appliqué.`); }
       });
     });
 
@@ -1570,7 +1595,7 @@
       el.paramThreshold.value = optimal;
       el.valThreshold.textContent = `${optimal} dB`;
       recomputeAllBatch();
-      showToast(`Auto-calibrated: ${optimal} dB (floor ${noiseFloor.toFixed(1)} dB)`);
+      showToast(`Seuil auto-calibré à ${optimal} dB (bruit de fond : ${noiseFloor.toFixed(1)} dB).`);
     });
 
     document.querySelectorAll('.zoom-btn').forEach(btn => {
@@ -1581,6 +1606,7 @@
       });
     });
 
+    // --- Export Builders ---
     function baseNameNoExt(name) { return name.replace(/\.[^/.]+$/, '') || 'cutscript'; }
 
     function buildExportContent(item, type, limitToFreeWindow = false) {
@@ -1619,6 +1645,7 @@
         const fcpxml = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE fcpxml>\n<fcpxml version="1.9">\n  <resources>\n    <format id="r1" name="FFVideoFormat1080p${profile.nominal}" frameDuration="${frameDur}" width="1920" height="1080"/>\n    <asset id="r2" name="${safeName}" start="0s" duration="${totalFrames * profile.den}/${profile.num}s" hasVideo="1" hasAudio="1" audioSources="1" audioChannels="${item.channels}" audioRate="${item.sampleRate}" format="r1">\n      <media-rep kind="original-media" src="${mediaUri}"/>\n    </asset>\n  </resources>\n  <library>\n    <event name="CutScript">\n      <project name="${escapeXml(baseNameNoExt(item.clipName))}_CutScript">\n        <sequence format="r1" duration="${offsetFrames * profile.den}/${profile.num}s" tcStart="0s" tcFormat="${profile.dropFrame ? 'DF' : 'NDF'}">\n          <spine>\n${clipsXml}\n          </spine>\n        </sequence>\n      </project>\n    </event>\n  </library>\n</fcpxml>`;
         return { filename: `${baseNameNoExt(item.clipName)}${suffix}_cutscript.fcpxml`, content: fcpxml, mime: 'application/xml' };
       }
+      // Premiere XMEML
       const totalFrames = Math.max(1, Math.round(item.duration * profile.exact));
       const safeName = escapeXml(item.clipName);
       const mediaUri = escapeXml(buildMediaUri(item.clipName, true));
@@ -1651,7 +1678,7 @@
     function executeExport(item, type, limitToFreeWindow) {
       if (!item) return;
       const res = buildExportContent(item, type, limitToFreeWindow);
-      if (!res) { showToast('No active segments to export.', 'error'); return; }
+      if (!res) { showToast('Aucun segment actif exportable.', 'error'); return; }
       downloadBlob(res.filename, new Blob([res.content], { type: res.mime }));
       showToast(t('toastExportOk', res.filename));
     }
@@ -1667,6 +1694,7 @@
     el.btnExportFcpxml.addEventListener('click', () => handleExportClick('fcpxml'));
     el.btnExportPremiere.addEventListener('click', () => handleExportClick('premiere'));
 
+    // Pure-JS Zero-Dependency ZIP Builder (Store + CRC32)
     function crc32(bytes) {
       let c = 0xFFFFFFFF;
       for (let i = 0; i < bytes.length; i++) {
@@ -1710,7 +1738,7 @@
     function exportBatchZip() {
       const fmt = el.batchFormatSelect.value;
       const entries = state.batch.map(it => buildExportContent(it, fmt, false)).filter(Boolean);
-      if (entries.length === 0) { showToast('No exportable segments in batch.', 'error'); return; }
+      if (entries.length === 0) { showToast('Aucun segment exportable dans le batch.', 'error'); return; }
       downloadBlob(`cutscript_batch_${fmt}.zip`, buildZipBlob(entries));
       showToast(t('toastBatchZipOk', entries.length, fmt));
     }
@@ -1725,7 +1753,7 @@
       const mediaUrl = URL.createObjectURL(file);
       const isVideo = file.type.startsWith('video/');
       const sizeMb = file.size / (1024 * 1024);
-      el.fileName.textContent = `${file.name} (${sizeMb.toFixed(1)} MB)...`;
+      el.fileName.textContent = `Analyse de « ${file.name} » (${sizeMb.toFixed(1)} Mo)...`;
 
       if (file.name.toLowerCase().endsWith('.wav')) {
         const wavRes = await tryChunkedWavScan(file);
@@ -1761,7 +1789,7 @@
           segments: [], silences: [], audioBuffer: audioBuf, mediaUrl, isVideo, useMediaElement: isVideo,
         };
       } catch (_) {
-        showToast(`Failed to decode "${file.name}" in RAM. Enable 0-RAM Mode.`, 'error');
+        showToast(`Impossible de décoder « ${file.name} » en RAM. Coche « Forcer Mode 0-RAM ».`, 'error');
         return null;
       }
     }
@@ -1798,19 +1826,19 @@
       const data = buf.getChannelData(0);
       const bursts = [[0.4, 2.3, 145], [3.6, 5.8, 160], [6.05, 7.1, 150], [8.9, 11.4, 138], [12.7, 15.1, 155]];
       for (let i = 0; i < data.length; i++) {
-        const tSec = i / sr;
+        const t = i / sr;
         let sVal = (Math.random() * 2 - 1) * 0.002;
         for (const [s, e, f] of bursts) {
-          if (tSec >= s && tSec <= e) {
-            const env = Math.min(1, (tSec - s) / 0.04) * Math.min(1, (e - tSec) / 0.05);
-            const mod = 0.55 + 0.45 * Math.sin(2 * Math.PI * 4.5 * (tSec - s));
-            sVal += (0.5 * Math.sin(2 * Math.PI * f * tSec) + 0.3 * Math.sin(2 * Math.PI * f * 2.02 * tSec)) * env * mod * 0.38;
+          if (t >= s && t <= e) {
+            const env = Math.min(1, (t - s) / 0.04) * Math.min(1, (e - t) / 0.05);
+            const mod = 0.55 + 0.45 * Math.sin(2 * Math.PI * 4.5 * (t - s));
+            sVal += (0.5 * Math.sin(2 * Math.PI * f * t) + 0.3 * Math.sin(2 * Math.PI * f * 2.02 * t)) * env * mod * 0.38;
           }
         }
         data[i] = sVal;
       }
       const item = {
-        id: Date.now() + Math.random(), clipName: `demo_obs_course_${state.batch.length + 1}.wav`,
+        id: Date.now() + Math.random(), clipName: `demo_cours_obs_${state.batch.length + 1}.wav`,
         duration: dur, sampleRate: sr, channels: 1, rmsDb: computeRmsBins(buf),
         segments: [], silences: [], audioBuffer: buf, mediaUrl: null, isVideo: false, useMediaElement: false,
       };
