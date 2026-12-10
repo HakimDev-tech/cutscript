@@ -1,0 +1,18 @@
+{
+  "name": "CutScript Pro — Silence Remover",
+  "short_name": "CutScript",
+  "description": "Zero-upload batch silence remover & NLE timeline exporter (DaVinci Resolve, Premiere, CapCut).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090c12",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

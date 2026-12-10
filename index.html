@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10b981" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <title>CutScript Pro — Batch Silence Remover 0-Upload (DaVinci / Premiere / CapCut)</title>
   <style>
     :root {
@@ -207,17 +210,18 @@
         <div>
           <div class="brand-title">
             <h1>CutScript</h1>
-            <span id="planBadge" class="badge">Gratuit (&le; 5 min)</span>
+            <span id="planBadge" class="badge">Free (&le; 5 min)</span>
           </div>
           <p class="brand-sub" data-i18n="brandSub">For OBS educators, podcasters &amp; DaVinci / CapCut creators</p>
         </div>
       </div>
 
       <div class="actions">
-        <button id="btnLangToggle" type="button" class="btn mono" title="Switch language (EN / FR)">EN / FR</button>
+        <button id="btnInstallPwa" type="button" class="btn hidden" data-i18n="btnInstall">Install App</button>
+        <button id="btnLangToggle" type="button" class="btn mono" title="Switch language (EN / FR)">EN | FR</button>
         <button id="btnUpgrade" type="button" class="btn btn-amber">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
-          <span id="btnUpgradeLabel">Passer Pro (39 €)</span>
+          <span id="btnUpgradeLabel">Go Pro ($39)</span>
         </button>
         <button id="btnDemo" type="button" class="btn">
           <svg class="ico" style="color:#10b981" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
@@ -240,7 +244,7 @@
       </div>
       <div style="display:flex;align-items:center;gap:8px">
         <button id="btnOpenPricingFromHero" type="button" class="btn btn-white" data-i18n="heroCta">Pro License $39</button>
-        <button id="btnDismissHero" type="button" class="btn" title="Masquer" style="padding:6px">✕</button>
+        <button id="btnDismissHero" type="button" class="btn" title="Dismiss" style="padding:6px">✕</button>
       </div>
     </section>
 
@@ -268,7 +272,7 @@
 
       <div id="scanProgressWrap" class="progress-wrap hidden">
         <div style="display:flex;justify-content:space-between;font-size:12px">
-          <span id="scanProgressLabel" style="color:var(--emerald);font-weight:500">Analyse en cours...</span>
+          <span id="scanProgressLabel" style="color:var(--emerald);font-weight:500">Scanning...</span>
           <button id="btnCancelScan" type="button" style="background:none;border:none;color:var(--rose);font-size:12px;font-weight:600" data-i18n="cancel">Cancel</button>
         </div>
         <div class="progress-track"><div id="scanProgressBar" class="progress-fill"></div></div>
@@ -318,9 +322,9 @@
           <div class="transport">
             <div class="transport-left">
               <button id="btnPlay" type="button" disabled class="btn btn-primary">
-                <span id="playLabel">▶ Lire</span>
+                <span id="playLabel">▶ Play</span>
               </button>
-              <button id="btnStop" type="button" disabled class="btn" title="Revenir au début">↺</button>
+              <button id="btnStop" type="button" disabled class="btn" title="Restart">↺</button>
               <span id="timeDisplay" class="time-pill">00:00.0 / 00:00.0</span>
               <span style="font-size:11px;color:var(--dim)" data-i18n="shortcuts">Space: Play/Pause · ←/→: ±1s</span>
             </div>
@@ -334,14 +338,14 @@
         <div id="batchCard" class="card hidden">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
             <div>
-              <h2 style="margin:0;font-size:14px;color:#fff">File Batch (<span id="batchCount">0</span> rushs · <span id="batchTotalSaved" style="color:var(--cyan)">0s économisés</span>)</h2>
+              <h2 style="margin:0;font-size:14px;color:#fff">Batch Queue (<span id="batchCount">0</span>)</h2>
               <p style="margin:2px 0 0;font-size:11px;color:var(--muted)" data-i18n="batchSub">Click any clip to inspect its timeline, or export the entire queue as .zip.</p>
             </div>
             <div style="display:flex;align-items:center;gap:8px">
               <select id="batchFormatSelect" class="input-box mono" style="padding:5px 8px;font-size:11px">
                 <option value="fcpxml">Format .fcpxml (DaVinci)</option>
                 <option value="premiere">Format .xml (Premiere/CapCut)</option>
-                <option value="edl">Format .edl (Universel)</option>
+                <option value="edl">Format .edl (Universal)</option>
               </select>
               <button id="btnExportBatchZip" type="button" disabled class="btn btn-primary" style="font-size:11px;padding:6px 10px" data-i18n="exportBatchZip">Export All (.zip)</button>
             </div>
@@ -373,7 +377,7 @@
 
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#0b0f17;padding:8px 10px;border-radius:8px;border:1px solid var(--border)">
             <label for="sourceDirInput" style="font-size:11px;color:#cbd5e1;font-weight:500" data-i18n="sourceDirLabel">Source Folder (auto-relink):</label>
-            <input id="sourceDirInput" type="text" placeholder="Ex: /Users/hakim/Videos/ ou D:\Cours_OBS\" class="input-box mono" style="flex:1;min-width:180px" />
+            <input id="sourceDirInput" type="text" placeholder="Ex: /Users/hakim/Videos/ or D:\OBS\" class="input-box mono" style="flex:1;min-width:180px" />
           </div>
 
           <div class="export-grid">
@@ -386,7 +390,7 @@
               <span>↓</span>
             </button>
             <button id="btnExportEdl" type="button" disabled class="export-btn">
-              <div><p class="export-title">Universel CMX 3600</p><p class="export-sub">.edl (DF / NDF)</p></div>
+              <div><p class="export-title">Universal CMX 3600</p><p class="export-sub">.edl (DF / NDF)</p></div>
               <span>↓</span>
             </button>
           </div>
@@ -396,7 +400,7 @@
             <ol style="margin:8px 0 0;padding-left:18px;color:var(--muted);line-height:1.55">
               <li data-i18n="guideStep1"><strong>Export:</strong> Download <code>.fcpxml</code> (DaVinci Resolve / Final Cut) or <code>.xml</code> (Premiere / CapCut Desktop).</li>
               <li data-i18n="guideStep2"><strong>Import Timeline:</strong> In DaVinci Resolve: <code>File → Import → Timeline...</code> (or <code>File → Import...</code> in Premiere / CapCut).</li>
-              <li data-i18n="guideStep3"><strong>Relink Media:</strong> If your Source Folder wasn't set, simply point your editor to your original video folder once.</li>
+              <li data-i18n="guideStep3"><strong>Relink Media:</strong> If your Source Folder wasn’t set, simply point your editor to your original video folder once.</li>
             </ol>
           </details>
         </div>
@@ -404,7 +408,7 @@
         <div id="videoCard" class="card hidden">
           <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px">
             <span style="color:#cbd5e1;font-weight:500" data-i18n="videoPreview">Synced Video Preview</span>
-            <span class="mono" style="color:var(--emerald);font-size:11px">Auto-Skip actif</span>
+            <span class="mono" style="color:var(--emerald);font-size:11px">Auto-Skip</span>
           </div>
           <video id="videoPlayer" style="width:100%;max-height:256px;border-radius:8px;background:#000" playsinline></video>
         </div>
@@ -463,10 +467,10 @@
         <div class="card" style="display:flex;flex-direction:column;gap:10px;flex:1">
           <div style="display:flex;align-items:center;justify-content:space-between">
             <h2 style="margin:0;font-size:14px;color:#fff" data-i18n="keptSegments">Kept Segments</h2>
-            <span id="segmentsBadge" class="mono" style="font-size:11px;color:var(--muted)">0 coupes</span>
+            <span id="segmentsBadge" class="mono" style="font-size:11px;color:var(--muted)">0 cuts</span>
           </div>
           <div id="segmentsList" class="scroll-list">
-            <p style="font-size:12px;color:var(--dim);text-align:center;padding:24px 0;margin:0">Charge un ou plusieurs médias pour voir les segments.</p>
+            <p style="font-size:12px;color:var(--dim);text-align:center;padding:24px 0;margin:0">Load media to inspect segments.</p>
           </div>
         </div>
       </div>
@@ -500,7 +504,7 @@
           <input id="licenseKeyInput" type="text" placeholder="CUTSCRIPT-PRO-TEST" class="input-box mono" style="flex:1" />
           <button id="btnActivateLicense" type="button" class="btn" data-i18n="activateBtn">Activate</button>
         </div>
-        <p id="licenseFeedback" style="margin:0;font-size:11px;color:var(--dim)">Clé démo : <span class="mono" style="color:#cbd5e1">CUTSCRIPT-PRO-TEST</span></p>
+        <p id="licenseFeedback" style="margin:0;font-size:11px;color:var(--dim)">Demo key: <span class="mono" style="color:#cbd5e1">CUTSCRIPT-PRO-TEST</span></p>
       </div>
     </div>
   </div>
@@ -554,11 +558,13 @@
       isPro: false,
       pendingExportType: null,
       lang: 'en',
+      deferredInstallPrompt: null,
     };
 
     const I18N = {
       en: {
         brandSub: 'For OBS educators, podcasters & DaVinci / CapCut creators',
+        btnInstall: 'Install App',
         btnDemo: 'Demo Audio',
         btnImport: 'Import Clips (Batch)',
         heroTitle: 'Cut 10 OBS or camera takes at once — no account, no upload, no subscription.',
@@ -621,6 +627,7 @@
       },
       fr: {
         brandSub: 'Pour formateurs OBS, podcasteurs & créateurs DaVinci / CapCut',
+        btnInstall: 'Installer l’app',
         btnDemo: 'Audio de démo',
         btnImport: 'Importer rushs (Batch)',
         heroTitle: 'Coupez 10 rushs OBS ou caméra d’un coup — sans compte, sans upload, sans abonnement.',
@@ -755,9 +762,28 @@
       btnActivateLicense: document.getElementById('btnActivateLicense'),
       licenseFeedback: document.getElementById('licenseFeedback'),
       btnLangToggle: document.getElementById('btnLangToggle'),
+      btnInstallPwa: document.getElementById('btnInstallPwa'),
     };
 
     el.btnBuyPro.href = LICENSE_CONFIG.checkoutUrl;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      state.deferredInstallPrompt = e;
+      el.btnInstallPwa.classList.remove('hidden');
+    });
+
+    el.btnInstallPwa.addEventListener('click', async () => {
+      if (!state.deferredInstallPrompt) return;
+      state.deferredInstallPrompt.prompt();
+      const { outcome } = await state.deferredInstallPrompt.userChoice;
+      state.deferredInstallPrompt = null;
+      if (outcome === 'accepted') el.btnInstallPwa.classList.add('hidden');
+    });
+
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
 
     function activeItem() {
       return state.batch.find(item => item.id === state.activeId) || null;
@@ -836,7 +862,7 @@
     el.btnActivateLicense.addEventListener('click', async () => {
       const key = (el.licenseKeyInput.value || '').trim();
       if (!key) {
-        el.licenseFeedback.textContent = 'Entre une clé valide.';
+        el.licenseFeedback.textContent = 'Enter a valid key.';
         el.licenseFeedback.style.color = '#fda4af';
         return;
       }
@@ -846,7 +872,7 @@
         valid = true;
       } else if (LICENSE_CONFIG.gumroadProductId) {
         el.btnActivateLicense.disabled = true;
-        el.licenseFeedback.textContent = 'Vérification Gumroad...';
+        el.licenseFeedback.textContent = 'Verifying Gumroad...';
         try {
           const resp = await fetch('https://api.gumroad.com/v2/licenses/verify', {
             method: 'POST',
@@ -856,7 +882,7 @@
           const data = await resp.json();
           valid = Boolean(data && data.success && !data.purchase?.refunded && !data.purchase?.chargebacked);
         } catch (_) {
-          el.licenseFeedback.textContent = 'Erreur réseau Gumroad.';
+          el.licenseFeedback.textContent = 'Gumroad network error.';
           el.licenseFeedback.style.color = '#fda4af';
           el.btnActivateLicense.disabled = false;
           return;
@@ -879,7 +905,7 @@
           else executeExport(activeItem(), type, false);
         }
       } else {
-        el.licenseFeedback.textContent = 'Clé invalide. Utilise CUTSCRIPT-PRO-TEST pour tester.';
+        el.licenseFeedback.textContent = 'Invalid key. Try CUTSCRIPT-PRO-TEST.';
         el.licenseFeedback.style.color = '#fda4af';
       }
     });
