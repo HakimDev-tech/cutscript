@@ -25,10 +25,11 @@
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
+    html { -webkit-text-size-adjust: 100%; max-width: 100%; overflow-x: hidden; }
     body {
       margin: 0;
       min-height: 100vh;
+      max-width: 100%;
       overflow-x: hidden;
       display: flex;
       flex-direction: column;
@@ -38,24 +39,29 @@
       -webkit-font-smoothing: antialiased;
       padding-bottom: env(safe-area-inset-bottom);
     }
-    button, input, select { font-family: inherit; }
+    button, input, select { font-family: inherit; max-width: 100%; }
     button { cursor: pointer; touch-action: manipulation; }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
     input[type="range"] { width: 100%; height: 24px; accent-color: var(--emerald); cursor: pointer; }
     .hidden { display: none !important; }
     .mono { font-family: var(--mono); }
 
-    .container { max-width: 1360px; width: 100%; margin: 0 auto; padding: 0 12px; }
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin-inline: auto;
+      padding-inline: 16px;
+    }
+
     header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(13, 17, 25, 0.94);
-      backdrop-filter: blur(10px);
+      background: rgba(13, 17, 25, 0.96);
       border-bottom: 1px solid var(--border);
     }
     .header-inner {
-      display: flex; flex-direction: column; gap: 10px; padding: 10px 0;
+      display: flex; flex-direction: column; gap: 10px; padding-block: 12px;
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand > div:last-child { min-width: 0; flex: 1; }
     .brand-icon {
       width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
       background: var(--emerald-soft); border: 1px solid rgba(16,185,129,0.3);
@@ -67,6 +73,7 @@
     .badge {
       font-family: var(--mono); font-size: 10px; padding: 2px 8px;
       border-radius: 999px; background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+      white-space: nowrap;
     }
     .badge-pro {
       background: var(--emerald-soft); color: #34d399; border-color: rgba(16,185,129,0.35);
@@ -78,9 +85,9 @@
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      min-height: 40px; padding: 8px 12px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      min-height: 40px; padding: 8px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
       border: 1px solid #334155; background: #1e293b; color: #e2e8f0; transition: 0.15s;
-      white-space: nowrap;
+      min-width: 0; text-align: center;
     }
     .btn:hover:not(:disabled) { background: #334155; }
     .btn-primary { background: var(--emerald); color: #022c22; border-color: var(--emerald); }
@@ -96,10 +103,10 @@
     .btn-white { background: #fff; color: #090c12; border-color: #fff; }
     .btn-white:hover { background: #e2e8f0; }
 
-    main { flex: 1; padding: 14px 0 28px; display: flex; flex-direction: column; gap: 14px; }
+    main { flex: 1; padding-block: 16px 32px; display: flex; flex-direction: column; gap: 14px; }
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
-      min-width: 0;
+      min-width: 0; overflow: hidden;
     }
 
     .hero {
@@ -136,19 +143,20 @@
 
     .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0; }
-    .kpi-val { font-family: var(--mono); font-size: 17px; font-weight: 600; color: #fff; margin: 4px 0 0; }
+    .kpi-val { font-family: var(--mono); font-size: 16px; font-weight: 600; color: #fff; margin: 4px 0 0; }
 
     .workspace-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
     .col-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
     .wave-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .legend { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
     .dot-kept { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: rgba(16,185,129,0.4); border: 1px solid var(--emerald); }
     .dot-cut { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: rgba(244,63,94,0.25); border: 1px solid rgba(244,63,94,0.6); }
     .wave-scroll { width: 100%; overflow-x: auto; border-radius: 8px; background: #080b10; border: 1px solid var(--border); }
     #waveCanvas { display: block; height: 164px; cursor: crosshair; }
     .transport { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px; }
     .transport-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .shortcuts-hint { display: none; font-size: 11px; color: var(--dim); }
     .time-pill {
       font-family: var(--mono); font-size: 12px; color: #cbd5e1;
       background: #0b0f17; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border);
@@ -163,7 +171,7 @@
     .export-btn {
       display: flex; align-items: center; justify-content: space-between; text-align: left;
       min-height: 48px; padding: 10px 12px; border-radius: 9px; background: #0b0f17; border: 1px solid #283548; color: #fff;
-      transition: 0.15s;
+      transition: 0.15s; min-width: 0;
     }
     .export-btn:hover:not(:disabled) { border-color: var(--emerald); background: #131a27; }
     .export-title { font-size: 12px; font-weight: 600; margin: 0; }
@@ -172,15 +180,15 @@
     .input-box {
       background: #080b10; border: 1px solid #283548; border-radius: 7px;
       min-height: 36px; padding: 6px 10px; color: #e2e8f0; font-size: 12px; outline: none;
-      max-width: 100%;
+      width: 100%; min-width: 0;
     }
     .input-box:focus { border-color: var(--emerald); }
 
-    .scroll-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+    .scroll-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
     .seg-row, .batch-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       min-height: 38px; padding: 7px 10px; border-radius: 8px; background: #0b0f17; border: 1px solid var(--border);
-      font-size: 12px;
+      font-size: 12px; min-width: 0;
     }
     .batch-row.active { border-color: var(--emerald); background: rgba(16,185,129,0.08); }
     .seg-row.dim { opacity: 0.45; }
@@ -188,10 +196,13 @@
       flex: 1; min-width: 0; background: none; border: none; color: inherit; text-align: left;
       display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0;
     }
+    .seg-seek > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .seg-seek > span:last-child { flex-shrink: 0; }
     .preset-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .preset-btn {
-      min-height: 36px; padding: 6px 8px; border-radius: 7px; font-size: 11px; font-weight: 500;
+      min-height: 36px; padding: 6px 6px; border-radius: 7px; font-size: 11px; font-weight: 500;
       background: #0b0f17; border: 1px solid var(--border); color: #cbd5e1;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .preset-btn:hover { background: #1e293b; color: #fff; }
 
@@ -206,41 +217,47 @@
     svg.ico { width: 15px; height: 15px; flex-shrink: 0; }
 
     @media (min-width: 640px) {
-      .container { padding: 0 20px; }
+      .container { padding-inline: 24px; }
       .actions { display: flex; flex-wrap: wrap; width: auto; }
       .actions > label[for="fileInput"] { grid-column: auto; }
-      .hero { flex-direction: row; align-items: center; justify-content: space-between; padding: 14px 18px; }
+      .hero { flex-direction: row; align-items: center; justify-content: space-between; padding: 16px 20px; }
       .drop-inner { flex-direction: row; align-items: center; justify-content: space-between; }
       .export-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
       .transport { flex-direction: row; align-items: center; justify-content: space-between; }
+      .input-box { width: auto; }
+      #sourceDirInput { flex: 1; min-width: 200px; }
     }
 
     @media (min-width: 768px) {
-      .header-inner { flex-direction: row; align-items: center; justify-content: space-between; padding: 12px 0; }
+      header { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px); }
+      .header-inner { flex-direction: row; align-items: center; justify-content: space-between; padding-block: 12px; }
       .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
       .kpi-val { font-size: 20px; }
       .card { padding: 16px; }
-      main { padding: 18px 0 32px; gap: 16px; }
+      main { padding-block: 20px 36px; gap: 16px; }
+      .shortcuts-hint { display: inline; }
     }
 
     @media (min-width: 1024px) {
-      .container { padding: 0 24px; }
-      .btn { min-height: 34px; padding: 7px 12px; }
+      .container { padding-inline: 32px; }
+      .btn { min-height: 34px; padding: 7px 12px; white-space: nowrap; }
       .brand-title h1 { font-size: 17px; }
       .brand-sub { font-size: 12px; }
-      main { padding: 20px 0 36px; gap: 18px; }
+      main { padding-block: 24px 48px; gap: 20px; }
+      .card { padding: 18px 20px; }
       .workspace-grid {
-        grid-template-columns: minmax(0, 1.7fr) minmax(330px, 1fr);
-        gap: 20px;
+        grid-template-columns: minmax(0, 1.65fr) minmax(320px, 380px);
+        gap: 22px;
       }
       .col-stack { gap: 18px; }
       .workspace-grid > .col-stack:last-child {
         position: sticky;
         top: 78px;
         max-height: calc(100vh - 96px);
+        overflow-y: auto;
       }
       .workspace-grid > .col-stack:last-child .scroll-list {
-        max-height: clamp(180px, 28vh, 340px);
+        max-height: clamp(180px, 28vh, 320px);
       }
       #waveCanvas { height: 212px; }
     }
@@ -372,7 +389,7 @@
               </button>
               <button id="btnStop" type="button" disabled class="btn" title="Restart">↺</button>
               <span id="timeDisplay" class="time-pill">00:00.0 / 00:00.0</span>
-              <span style="font-size:11px;color:var(--dim)" data-i18n="shortcuts">Space: Play/Pause · ←/→: ±1s</span>
+              <span class="shortcuts-hint" data-i18n="shortcuts">Space: Play/Pause · ←/→: ±1s</span>
             </div>
             <label style="display:inline-flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;background:#0b0f17;padding:6px 10px;border-radius:8px;border:1px solid var(--border)">
               <input id="toggleAutoSkip" type="checkbox" checked style="accent-color:#10b981" />
@@ -387,7 +404,7 @@
               <h2 style="margin:0;font-size:14px;color:#fff">Batch Queue (<span id="batchCount">0</span>)</h2>
               <p style="margin:2px 0 0;font-size:11px;color:var(--muted)" data-i18n="batchSub">Click any clip to inspect its timeline, or export the entire queue as .zip.</p>
             </div>
-            <div style="display:flex;align-items:center;gap:8px">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
               <select id="batchFormatSelect" class="input-box mono" style="padding:5px 8px;font-size:11px">
                 <option value="fcpxml">Format .fcpxml (DaVinci)</option>
                 <option value="premiere">Format .xml (Premiere/CapCut)</option>
@@ -423,7 +440,7 @@
 
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#0b0f17;padding:8px 10px;border-radius:8px;border:1px solid var(--border)">
             <label for="sourceDirInput" style="font-size:11px;color:#cbd5e1;font-weight:500" data-i18n="sourceDirLabel">Source Folder (auto-relink):</label>
-            <input id="sourceDirInput" type="text" placeholder="Ex: /Users/hakim/Videos/ or D:\OBS\" class="input-box mono" style="flex:1;min-width:180px" />
+            <input id="sourceDirInput" type="text" placeholder="Ex: /Users/hakim/Videos/ or D:\OBS\" class="input-box mono" style="flex:1;min-width:0" />
           </div>
 
           <div class="export-grid">
@@ -1242,8 +1259,8 @@
         return `
           <div class="batch-row ${isAct ? 'active' : ''}">
             <button type="button" data-select-batch="${it.id}" class="seg-seek">
-              <span style="font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px">${escapeXml(it.clipName)}</span>
-              <span class="mono" style="font-size:11px;color:var(--muted)">${formatTime(it.duration)} → <span style="color:var(--emerald)">${formatTime(kept)}</span> (${activeSegs.length} clips)</span>
+              <span style="font-weight:600;color:#fff">${escapeXml(it.clipName)}</span>
+              <span class="mono" style="font-size:11px;color:var(--muted)">${formatTime(it.duration)} → <span style="color:var(--emerald)">${formatTime(kept)}</span> (${activeSegs.length})</span>
             </button>
           </div>
         `;
