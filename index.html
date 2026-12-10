@@ -1,222 +1,366 @@
 <!DOCTYPE html>
-<html lang="fr" class="dark">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CutScript Pro — Montage automatique 0-Upload (FCPXML / XMEML / EDL)</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-        },
-      },
-    };
-  </script>
+  <title>CutScript Pro — Batch Silence Remover 0-Upload (DaVinci / Premiere / CapCut)</title>
   <style>
+    :root {
+      --bg: #090c12;
+      --panel: #0f141e;
+      --panel-2: #111622;
+      --border: #1e293b;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --cyan: #22d3ee;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
-      background-color: #090c12;
-      color: #e5e7eb;
-      font-family: 'Inter', system-ui, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
     }
-    input[type="range"] {
-      accent-color: #10b981;
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    input[type="range"] { width: 100%; accent-color: var(--emerald); }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--mono); }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(13, 17, 25, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
     }
-    .scrollbar-thin::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .container { max-width: 1280px; width: 100%; margin: 0 auto; padding: 0 16px; }
+    .header-inner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 12px 0;
     }
-    .scrollbar-thin::-webkit-scrollbar-track {
-      background: #0f141d;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: var(--emerald-soft); border: 1px solid rgba(16,185,129,0.3);
+      color: var(--emerald); display: flex; align-items: center; justify-content: center;
     }
-    .scrollbar-thin::-webkit-scrollbar-thumb {
-      background: #283244;
-      border-radius: 3px;
+    .brand-title { display: flex; align-items: center; gap: 8px; }
+    .brand-title h1 { margin: 0; font-size: 17px; font-weight: 600; color: #fff; }
+    .brand-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .badge {
+      font-family: var(--mono); font-size: 11px; padding: 2px 8px;
+      border-radius: 999px; background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
     }
+    .badge-pro {
+      background: var(--emerald-soft); color: #34d399; border-color: rgba(16,185,129,0.35);
+    }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      border: 1px solid #334155; background: #1e293b; color: #e2e8f0; transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #334155; }
+    .btn-primary { background: var(--emerald); color: #022c22; border-color: var(--emerald); }
+    .btn-primary:hover:not(:disabled) { background: #34d399; }
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.14); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35);
+    }
+    .btn-amber:hover:not(:disabled) { background: rgba(245, 158, 11, 0.24); }
+    .btn-cyan {
+      background: rgba(34, 211, 238, 0.14); color: #67e8f9; border-color: rgba(34, 211, 238, 0.3);
+      padding: 4px 8px; font-size: 11px;
+    }
+    .btn-white { background: #fff; color: #090c12; border-color: #fff; }
+    .btn-white:hover { background: #e2e8f0; }
+
+    main { flex: 1; padding: 18px 0 28px; display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+
+    .hero {
+      background: linear-gradient(90deg, rgba(16,185,129,0.12), rgba(34,211,238,0.05), var(--panel));
+      border: 1px solid rgba(16,185,129,0.28); border-radius: 12px; padding: 14px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .hero h2 { margin: 0; font-size: 14px; font-weight: 600; color: #fff; }
+    .hero p { margin: 4px 0 0; font-size: 12px; color: #cbd5e1; }
+
+    .toast {
+      border-radius: 10px; border: 1px solid; padding: 10px 14px; font-size: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .toast-info { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: #6ee7b7; }
+    .toast-error { background: rgba(244,63,94,0.1); border-color: rgba(244,63,94,0.3); color: #fda4af; }
+
+    .dropzone { border: 1px dashed #334155; transition: 0.15s; }
+    .dropzone.dragover { border-color: var(--emerald); background: rgba(16,185,129,0.06); }
+    .drop-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .drop-left { display: flex; align-items: center; gap: 12px; }
+    .drop-icon {
+      width: 42px; height: 42px; border-radius: 10px; background: #161d2b;
+      border: 1px solid #283548; display: flex; align-items: center; justify-content: center;
+      color: var(--emerald); flex-shrink: 0;
+    }
+    .progress-wrap { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .progress-track {
+      width: 100%; height: 8px; border-radius: 999px; background: #080b10;
+      border: 1px solid var(--border); overflow: hidden; margin-top: 6px;
+    }
+    .progress-fill { height: 100%; background: var(--emerald); width: 0%; transition: width 0.15s; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0; }
+    .kpi-val { font-family: var(--mono); font-size: 20px; font-weight: 600; color: #fff; margin: 4px 0 0; }
+
+    .workspace-grid { display: grid; grid-template-columns: 8fr 4fr; gap: 16px; }
+    @media (max-width: 980px) { .workspace-grid { grid-template-columns: 1fr; } }
+    .col-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    .wave-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .legend { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
+    .dot-kept { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: rgba(16,185,129,0.4); border: 1px solid var(--emerald); }
+    .dot-cut { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: rgba(244,63,94,0.25); border: 1px solid rgba(244,63,94,0.6); }
+    .wave-scroll { width: 100%; overflow-x: auto; border-radius: 8px; background: #080b10; border: 1px solid var(--border); }
+    #waveCanvas { display: block; height: 208px; cursor: crosshair; }
+    .transport { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+    .transport-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .time-pill {
+      font-family: var(--mono); font-size: 12px; color: #cbd5e1;
+      background: #0b0f17; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+    }
+    .zoom-btn {
+      padding: 3px 8px; border-radius: 5px; font-family: var(--mono); font-size: 11px;
+      border: 1px solid #334155; background: #1e293b; color: #cbd5e1;
+    }
+    .zoom-btn.active { background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+
+    .export-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 640px) { .export-grid { grid-template-columns: 1fr; } }
+    .export-btn {
+      display: flex; align-items: center; justify-content: space-between; text-align: left;
+      padding: 10px 12px; border-radius: 9px; background: #0b0f17; border: 1px solid #283548; color: #fff;
+      transition: 0.15s;
+    }
+    .export-btn:hover:not(:disabled) { border-color: var(--emerald); background: #131a27; }
+    .export-title { font-size: 12px; font-weight: 600; margin: 0; }
+    .export-sub { font-size: 11px; font-family: var(--mono); color: var(--muted); margin: 2px 0 0; }
+
+    .input-box {
+      background: #080b10; border: 1px solid #283548; border-radius: 7px;
+      padding: 6px 10px; color: #e2e8f0; font-size: 12px; outline: none;
+    }
+    .input-box:focus { border-color: var(--emerald); }
+
+    .scroll-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+    .seg-row, .batch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 8px; background: #0b0f17; border: 1px solid var(--border); font-size: 12px;
+    }
+    .batch-row.active { border-color: var(--emerald); background: rgba(16,185,129,0.08); }
+    .seg-row.dim { opacity: 0.45; }
+    .seg-seek {
+      flex: 1; background: none; border: none; color: inherit; text-align: left;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0;
+    }
+    .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .preset-btn {
+      padding: 6px 8px; border-radius: 7px; font-size: 11px; font-weight: 500;
+      background: #0b0f17; border: 1px solid var(--border); color: #cbd5e1;
+    }
+    .preset-btn:hover { background: #1e293b; color: #fff; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 440px; background: var(--panel-2); border: 1px solid #334155;
+      border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px;
+    }
+    svg.ico { width: 15px; height: 15px; flex-shrink: 0; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-  <!-- Header -->
-  <header class="border-b border-slate-800/80 bg-[#0d1119]/90 backdrop-blur sticky top-0 z-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-          <i data-lucide="scissors" class="w-5 h-5"></i>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg class="ico" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white">CutScript</h1>
-            <span id="planBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Gratuit (&le; 5 min)</span>
+          <div class="brand-title">
+            <h1>CutScript</h1>
+            <span id="planBadge" class="badge">Gratuit (&le; 5 min)</span>
           </div>
-          <p class="text-xs text-slate-400">Détection anti-clic, streaming gros fichiers &amp; export NLE exact</p>
+          <p class="brand-sub">Pour formateurs OBS, podcasteurs &amp; créateurs DaVinci / CapCut</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="btnUpgrade" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
-          <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+      <div class="actions">
+        <button id="btnUpgrade" type="button" class="btn btn-amber">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
           <span id="btnUpgradeLabel">Passer Pro (39 €)</span>
         </button>
-        <button id="btnDemo" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i>
-          <span class="hidden sm:inline">Audio de démo</span>
+        <button id="btnDemo" type="button" class="btn">
+          <svg class="ico" style="color:#10b981" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          <span>Audio de démo</span>
         </button>
-        <label for="fileInput" class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold transition">
-          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-          <span>Importer média</span>
+        <label for="fileInput" class="btn btn-primary" style="cursor:pointer">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Importer rushs (Batch)</span>
         </label>
-        <input id="fileInput" type="file" accept="audio/*,video/*" class="hidden" />
+        <input id="fileInput" type="file" accept="audio/*,video/*" multiple class="hidden" />
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5">
-    <!-- Compact Value-Prop Hero Banner (dismissible) -->
-    <section id="heroBanner" class="rounded-xl bg-gradient-to-r from-emerald-500/10 via-cyan-500/5 to-slate-900 border border-emerald-500/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex flex-col gap-1">
-        <p class="text-sm font-semibold text-white">Coupez 2 heures de silences en 10 secondes — sans jamais uploader vos rushs.</p>
-        <p class="text-xs text-slate-300">Analyse 100 % locale dans votre navigateur. Exportez directement votre timeline découpée vers DaVinci Resolve, Premiere Pro, Final Cut ou CapCut.</p>
+  <main class="container">
+    <section id="heroBanner" class="hero">
+      <div>
+        <h2>Coupez 10 rushs OBS ou caméra d'un coup — sans compte, sans upload, sans abonnement.</h2>
+        <p>Conçu pour DaVinci Resolve gratuit, Premiere &amp; CapCut. Double-seuil intelligent anti-coupure de fin de mot + export Batch .zip.</p>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btnOpenPricingFromHero" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-950 hover:bg-slate-200 transition">Voir la licence Pro</button>
-        <button id="btnDismissHero" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Masquer">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button id="btnOpenPricingFromHero" type="button" class="btn btn-white">Licence Pro 39 €</button>
+        <button id="btnDismissHero" type="button" class="btn" title="Masquer" style="padding:6px">✕</button>
       </div>
     </section>
 
-    <!-- Toast Banner -->
-    <div id="statusToast" class="hidden rounded-lg border px-4 py-2.5 text-xs flex items-center justify-between gap-3">
+    <div id="statusToast" class="toast toast-info hidden">
       <span id="statusToastText"></span>
-      <button id="closeToast" type="button" class="text-slate-400 hover:text-white">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
+      <button id="closeToast" type="button" style="background:none;border:none;color:inherit;font-size:14px">✕</button>
     </div>
 
-    <!-- Dropzone / File Info Bar -->
-    <section id="dropZone" class="rounded-xl border border-dashed border-slate-700/80 bg-[#0f141e] p-4 sm:p-5 transition hover:border-emerald-500/50">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-300 shrink-0">
-            <i data-lucide="file-audio" class="w-5 h-5 text-emerald-400"></i>
+    <section id="dropZone" class="card dropzone">
+      <div class="drop-inner">
+        <div class="drop-left">
+          <div class="drop-icon">
+            <svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>
           </div>
           <div>
-            <p id="fileName" class="text-sm font-medium text-white">Aucun média chargé — glisse un fichier MP4, MOV, MKV, WAV ou MP3 ici</p>
-            <p id="fileMeta" class="text-xs text-slate-400 mt-0.5">Moteur hybride : décodage RAM rapide (&le; 250 Mo), lecture WAV par blocs, et streaming 16x pour gros fichiers 4K.</p>
+            <p id="fileName" style="margin:0;font-size:14px;font-weight:600;color:#fff">Glisse 1 ou plusieurs rushs (MP4, MOV, MKV, WAV, MP3) ici</p>
+            <p id="fileMeta" style="margin:3px 0 0;font-size:12px;color:var(--muted)">Chargement instantané · Mode 0-RAM automatique &gt; 250 Mo · Export Batch .zip</p>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <label class="inline-flex items-center gap-2 text-[11px] font-mono text-slate-300 bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-800 cursor-pointer" title="Force le scan en streaming 16x sans charger le fichier complet en RAM">
-            <input id="toggleStreamMode" type="checkbox" class="w-3.5 h-3.5 rounded accent-emerald-500" />
-            <span>Mode 0-RAM (&gt;250 Mo)</span>
-          </label>
-        </div>
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:11px;font-family:var(--mono);color:#cbd5e1;background:#0b0f17;padding:6px 10px;border-radius:8px;border:1px solid var(--border);cursor:pointer">
+          <input id="toggleStreamMode" type="checkbox" style="accent-color:#10b981" />
+          <span>Forcer Mode 0-RAM</span>
+        </label>
       </div>
 
-      <!-- Streaming Progress Bar -->
-      <div id="scanProgressWrap" class="hidden mt-4 pt-3 border-t border-slate-800/80 flex flex-col gap-2">
-        <div class="flex items-center justify-between text-xs">
-          <span id="scanProgressLabel" class="text-emerald-400 font-medium">Analyse streaming en cours...</span>
-          <button id="btnCancelScan" type="button" class="text-rose-400 hover:text-rose-300 font-medium">Annuler</button>
+      <div id="scanProgressWrap" class="progress-wrap hidden">
+        <div style="display:flex;justify-content:space-between;font-size:12px">
+          <span id="scanProgressLabel" style="color:var(--emerald);font-weight:500">Analyse en cours...</span>
+          <button id="btnCancelScan" type="button" style="background:none;border:none;color:var(--rose);font-size:12px;font-weight:600">Annuler</button>
         </div>
-        <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
-          <div id="scanProgressBar" class="h-full bg-emerald-500 transition-all duration-150" style="width: 0%"></div>
-        </div>
+        <div class="progress-track"><div id="scanProgressBar" class="progress-fill"></div></div>
       </div>
     </section>
 
-    <!-- KPI Metrics -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="rounded-xl bg-[#0f141e] border border-slate-800/90 p-3.5">
-        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Durée originale</p>
-        <p id="statOriginal" class="text-xl font-mono font-semibold text-white mt-1">00:00.0</p>
+    <section class="kpi-grid">
+      <div class="card">
+        <p class="kpi-label">Durée originale</p>
+        <p id="statOriginal" class="kpi-val">00:00.0</p>
       </div>
-      <div class="rounded-xl bg-[#0f141e] border border-slate-800/90 p-3.5">
-        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Durée après coupe</p>
-        <p id="statCut" class="text-xl font-mono font-semibold text-emerald-400 mt-1">00:00.0</p>
+      <div class="card">
+        <p class="kpi-label">Durée après coupe</p>
+        <p id="statCut" class="kpi-val" style="color:var(--emerald)">00:00.0</p>
       </div>
-      <div class="rounded-xl bg-[#0f141e] border border-slate-800/90 p-3.5">
-        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Temps économisé</p>
-        <p id="statSaved" class="text-xl font-mono font-semibold text-cyan-400 mt-1">0.0s (0 %)</p>
+      <div class="card">
+        <p class="kpi-label">Temps économisé</p>
+        <p id="statSaved" class="kpi-val" style="color:var(--cyan)">0.0s (0 %)</p>
       </div>
-      <div class="rounded-xl bg-[#0f141e] border border-slate-800/90 p-3.5">
-        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Segments actifs</p>
-        <p id="statSegments" class="text-xl font-mono font-semibold text-white mt-1">0</p>
+      <div class="card">
+        <p class="kpi-label">Segments actifs</p>
+        <p id="statSegments" class="kpi-val">0</p>
       </div>
     </section>
 
-    <!-- Waveform & Controls Grid -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Left: Waveform + Player + Export (8 cols) -->
-      <div class="lg:col-span-8 flex flex-col gap-4">
-        <div class="rounded-xl bg-[#0f141e] border border-slate-800/90 p-4 flex flex-col gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-3 text-xs">
-              <span class="font-medium text-slate-200">Timeline Audio</span>
-              <span class="inline-flex items-center gap-1.5 text-slate-400">
-                <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/40 border border-emerald-400"></span> Gardé
-              </span>
-              <span class="inline-flex items-center gap-1.5 text-slate-400">
-                <span class="w-2.5 h-2.5 rounded-sm bg-rose-500/25 border border-rose-500/60"></span> Coupé
-              </span>
+    <section class="workspace-grid">
+      <div class="col-stack">
+        <div class="card">
+          <div class="wave-header">
+            <div class="legend">
+              <strong style="color:#fff">Timeline Audio</strong>
+              <span><span class="dot-kept"></span> Gardé</span>
+              <span><span class="dot-cut"></span> Coupé</span>
             </div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] text-slate-400 mr-1">Zoom :</span>
-              <button type="button" data-zoom="1" class="zoom-btn px-2 py-0.5 rounded text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">1x</button>
-              <button type="button" data-zoom="2" class="zoom-btn px-2 py-0.5 rounded text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">2x</button>
-              <button type="button" data-zoom="4" class="zoom-btn px-2 py-0.5 rounded text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">4x</button>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="font-size:11px;color:var(--muted)">Zoom :</span>
+              <button type="button" data-zoom="1" class="zoom-btn active">1x</button>
+              <button type="button" data-zoom="2" class="zoom-btn">2x</button>
+              <button type="button" data-zoom="4" class="zoom-btn">4x</button>
             </div>
           </div>
 
-          <div id="waveScroll" class="relative w-full overflow-x-auto scrollbar-thin rounded-lg bg-[#080b10] border border-slate-800">
-            <canvas id="waveCanvas" class="block h-52 cursor-crosshair"></canvas>
+          <div id="waveScroll" class="wave-scroll">
+            <canvas id="waveCanvas"></canvas>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div class="flex items-center gap-2.5">
-              <button id="btnPlay" type="button" disabled class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 transition">
-                <i id="playIcon" data-lucide="play" class="w-4 h-4"></i>
-                <span id="playLabel">Lire</span>
+          <div class="transport">
+            <div class="transport-left">
+              <button id="btnPlay" type="button" disabled class="btn btn-primary">
+                <span id="playLabel">▶ Lire</span>
               </button>
-              <button id="btnStop" type="button" disabled class="inline-flex items-center justify-center p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700 transition" title="Revenir au début">
-                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-              </button>
-              <span id="timeDisplay" class="font-mono text-xs text-slate-300 bg-slate-900 px-2.5 py-1.5 rounded-md border border-slate-800">00:00.0 / 00:00.0</span>
-              <span class="hidden sm:inline text-[11px] text-slate-500">Espace : Lire/Pause · ←/→ : ±1s</span>
+              <button id="btnStop" type="button" disabled class="btn" title="Revenir au début">↺</button>
+              <span id="timeDisplay" class="time-pill">00:00.0 / 00:00.0</span>
+              <span style="font-size:11px;color:var(--dim)">Espace : Lire/Pause · ←/→ : ±1s</span>
             </div>
-
-            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-800">
-              <input id="toggleAutoSkip" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-500" />
-              <span class="text-xs font-medium text-slate-200">Sauter les silences en lecture</span>
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;background:#0b0f17;padding:6px 10px;border-radius:8px;border:1px solid var(--border)">
+              <input id="toggleAutoSkip" type="checkbox" checked style="accent-color:#10b981" />
+              <span>Sauter les silences</span>
             </label>
           </div>
         </div>
 
-        <!-- Export Timeline Card -->
-        <div class="rounded-xl bg-[#0f141e] border border-slate-800/90 p-4 flex flex-col gap-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="batchCard" class="card hidden">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
             <div>
-              <h2 class="text-sm font-semibold text-white">Export Studio NLE (Cadence &amp; Relink exacts)</h2>
-              <p class="text-xs text-slate-400">Gratuit jusqu'à 5 min de média · Illimité avec la licence Pro.</p>
+              <h2 style="margin:0;font-size:14px;color:#fff">File Batch (<span id="batchCount">0</span> rushs · <span id="batchTotalSaved" style="color:var(--cyan)">0s économisés</span>)</h2>
+              <p style="margin:2px 0 0;font-size:11px;color:var(--muted)">Clique sur un rush pour inspecter sa timeline, ou exporte tout le dossier en .zip.</p>
             </div>
-            <div class="flex items-center gap-2">
-              <label for="fpsSelect" class="text-xs text-slate-400">Cadence :</label>
-              <select id="fpsSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-500">
-                <option value="23.976">23.976 fps (Cinéma NTSC)</option>
-                <option value="24">24 fps (Cinéma)</option>
-                <option value="25" selected>25 fps (PAL / Europe)</option>
+            <div style="display:flex;align-items:center;gap:8px">
+              <select id="batchFormatSelect" class="input-box mono" style="padding:5px 8px;font-size:11px">
+                <option value="fcpxml">Format .fcpxml (DaVinci)</option>
+                <option value="premiere">Format .xml (Premiere/CapCut)</option>
+                <option value="edl">Format .edl (Universel)</option>
+              </select>
+              <button id="btnExportBatchZip" type="button" disabled class="btn btn-primary" style="font-size:11px;padding:6px 10px">Tout exporter (.zip)</button>
+            </div>
+          </div>
+          <div id="batchList" class="scroll-list"></div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+            <div>
+              <h2 style="margin:0;font-size:14px;color:#fff">Export Studio NLE (Rush actif)</h2>
+              <p style="margin:2px 0 0;font-size:12px;color:var(--muted)">Timebases NTSC/PAL exactes · Gratuit &le; 5 min</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <label for="fpsSelect" style="font-size:12px;color:var(--muted)">Cadence :</label>
+              <select id="fpsSelect" class="input-box mono">
+                <option value="23.976">23.976 fps</option>
+                <option value="24">24 fps</option>
+                <option value="25" selected>25 fps (PAL)</option>
                 <option value="29.97">29.97 fps (NDF)</option>
-                <option value="29.97df">29.97 fps (Drop-Frame)</option>
+                <option value="29.97df">29.97 fps (DF)</option>
                 <option value="30">30 fps</option>
                 <option value="50">50 fps</option>
                 <option value="59.94">59.94 fps</option>
@@ -225,171 +369,132 @@
             </div>
           </div>
 
-          <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/80">
-            <label for="sourceDirInput" class="text-[11px] font-medium text-slate-300 shrink-0">Dossier source (relink auto) :</label>
-            <input id="sourceDirInput" type="text" placeholder="Ex: /Users/hakim/Videos/ ou D:\Rushs\ (optionnel)" class="flex-1 bg-slate-950 border border-slate-800 rounded-md px-2.5 py-1 text-xs font-mono text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-emerald-500" />
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#0b0f17;padding:8px 10px;border-radius:8px;border:1px solid var(--border)">
+            <label for="sourceDirInput" style="font-size:11px;color:#cbd5e1;font-weight:500">Dossier source (relink auto) :</label>
+            <input id="sourceDirInput" type="text" placeholder="Ex: /Users/hakim/Videos/ ou D:\Cours_OBS\" class="input-box mono" style="flex:1;min-width:180px" />
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <button id="btnExportFcpxml" type="button" disabled class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700/80 text-left transition group">
-              <div>
-                <p class="text-xs font-semibold text-white group-hover:text-emerald-400 transition">DaVinci / Final Cut</p>
-                <p class="text-[11px] font-mono text-slate-400">.fcpxml (v1.9)</p>
-              </div>
-              <i data-lucide="download" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400"></i>
+          <div class="export-grid">
+            <button id="btnExportFcpxml" type="button" disabled class="export-btn">
+              <div><p class="export-title">DaVinci / Final Cut</p><p class="export-sub">.fcpxml (v1.9)</p></div>
+              <span>↓</span>
             </button>
-
-            <button id="btnExportPremiere" type="button" disabled class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700/80 text-left transition group">
-              <div>
-                <p class="text-xs font-semibold text-white group-hover:text-emerald-400 transition">Premiere Pro / CapCut</p>
-                <p class="text-[11px] font-mono text-slate-400">.xml (XMEML v5)</p>
-              </div>
-              <i data-lucide="download" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400"></i>
+            <button id="btnExportPremiere" type="button" disabled class="export-btn">
+              <div><p class="export-title">Premiere / CapCut</p><p class="export-sub">.xml (XMEML v5)</p></div>
+              <span>↓</span>
             </button>
-
-            <button id="btnExportEdl" type="button" disabled class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700/80 text-left transition group">
-              <div>
-                <p class="text-xs font-semibold text-white group-hover:text-emerald-400 transition">Universel CMX 3600</p>
-                <p class="text-[11px] font-mono text-slate-400">.edl (Timecode)</p>
-              </div>
-              <i data-lucide="download" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400"></i>
+            <button id="btnExportEdl" type="button" disabled class="export-btn">
+              <div><p class="export-title">Universel CMX 3600</p><p class="export-sub">.edl (DF / NDF)</p></div>
+              <span>↓</span>
             </button>
           </div>
         </div>
 
-        <div id="videoCard" class="hidden rounded-xl bg-[#0f141e] border border-slate-800/90 p-4">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-slate-300">Aperçu vidéo synchronisé</span>
-            <span class="text-[11px] font-mono text-emerald-400">Auto-Skip actif</span>
+        <div id="videoCard" class="card hidden">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px">
+            <span style="color:#cbd5e1;font-weight:500">Aperçu vidéo synchronisé</span>
+            <span class="mono" style="color:var(--emerald);font-size:11px">Auto-Skip actif</span>
           </div>
-          <video id="videoPlayer" class="w-full max-h-64 rounded-lg bg-black" playsinline></video>
+          <video id="videoPlayer" style="width:100%;max-height:256px;border-radius:8px;background:#000" playsinline></video>
         </div>
         <audio id="audioFallbackPlayer" class="hidden"></audio>
       </div>
 
-      <!-- Right: Presets + Parameters + Segments List (4 cols) -->
-      <div class="lg:col-span-4 flex flex-col gap-4">
-        <div class="rounded-xl bg-[#0f141e] border border-slate-800/90 p-4 flex flex-col gap-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-semibold text-white">Réglages Studio</h2>
-            <div class="flex items-center gap-2">
-              <button id="btnAutoCalibrate" type="button" disabled class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition">
-                <i data-lucide="wand-2" class="w-3 h-3"></i>
-                <span>Auto-calibrer</span>
-              </button>
-              <button id="btnResetParams" type="button" class="text-[11px] text-slate-400 hover:text-emerald-400 transition">Réinitialiser</button>
+      <div class="col-stack">
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <h2 style="margin:0;font-size:14px;color:#fff">Réglages Studio</h2>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button id="btnAutoCalibrate" type="button" disabled class="btn btn-cyan">Auto-calibrer</button>
+              <button id="btnResetParams" type="button" style="background:none;border:none;color:var(--muted);font-size:11px">Réinitialiser</button>
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" data-preset="podcast" class="preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Podcast</button>
-            <button type="button" data-preset="youtube" class="preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">YouTube</button>
-            <button type="button" data-preset="course" class="preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Formation</button>
+          <div class="preset-grid">
+            <button type="button" data-preset="course" class="preset-btn">OBS / Cours</button>
+            <button type="button" data-preset="youtube" class="preset-btn">YouTube</button>
+            <button type="button" data-preset="podcast" class="preset-btn">Podcast</button>
           </div>
 
-          <div class="flex flex-col gap-1">
-            <div class="flex justify-between text-xs">
-              <label for="paramThreshold" class="text-slate-300 font-medium">Seuil de silence</label>
-              <span id="valThreshold" class="font-mono text-emerald-400">-34 dB</span>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+              <label for="paramThreshold">Seuil d'attaque (hystérésis -4 dB)</label>
+              <span id="valThreshold" class="mono" style="color:var(--emerald)">-34 dB</span>
             </div>
-            <input id="paramThreshold" type="range" min="-60" max="-10" step="1" value="-34" class="w-full" />
+            <input id="paramThreshold" type="range" min="-60" max="-10" step="1" value="-34" />
           </div>
 
-          <div class="flex flex-col gap-1">
-            <div class="flex justify-between text-xs">
-              <label for="paramMinSilence" class="text-slate-300 font-medium">Durée min. du silence</label>
-              <span id="valMinSilence" class="font-mono text-emerald-400">400 ms</span>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+              <label for="paramMinSilence">Durée min. du silence</label>
+              <span id="valMinSilence" class="mono" style="color:var(--emerald)">400 ms</span>
             </div>
-            <input id="paramMinSilence" type="range" min="150" max="2000" step="50" value="400" class="w-full" />
+            <input id="paramMinSilence" type="range" min="150" max="2000" step="50" value="400" />
           </div>
 
-          <div class="flex flex-col gap-1">
-            <div class="flex justify-between text-xs">
-              <label for="paramPadding" class="text-slate-300 font-medium">Marge de respiration</label>
-              <span id="valPadding" class="font-mono text-emerald-400">120 ms</span>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+              <label for="paramPadding">Marge de respiration</label>
+              <span id="valPadding" class="mono" style="color:var(--emerald)">120 ms</span>
             </div>
-            <input id="paramPadding" type="range" min="0" max="400" step="20" value="120" class="w-full" />
+            <input id="paramPadding" type="range" min="0" max="400" step="20" value="120" />
           </div>
 
-          <div class="flex flex-col gap-1">
-            <div class="flex justify-between text-xs">
-              <label for="paramMinSpeech" class="text-slate-300 font-medium">Filtre anti-clic (parole min.)</label>
-              <span id="valMinSpeech" class="font-mono text-emerald-400">120 ms</span>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+              <label for="paramMinSpeech">Filtre anti-clic (clavier/souris)</label>
+              <span id="valMinSpeech" class="mono" style="color:var(--emerald)">120 ms</span>
             </div>
-            <input id="paramMinSpeech" type="range" min="0" max="400" step="20" value="120" class="w-full" />
-            <p class="text-[11px] text-slate-500">Ignore les micro-bruits isolés (clics, chocs) sous cette durée.</p>
+            <input id="paramMinSpeech" type="range" min="0" max="400" step="20" value="120" />
           </div>
         </div>
 
-        <div class="rounded-xl bg-[#0f141e] border border-slate-800/90 p-4 flex flex-col gap-3 flex-1 min-h-[240px]">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-white">Segments conservés</h2>
-            <span id="segmentsBadge" class="text-[11px] font-mono text-slate-400">0 coupes</span>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;flex:1">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <h2 style="margin:0;font-size:14px;color:#fff">Segments conservés</h2>
+            <span id="segmentsBadge" class="mono" style="font-size:11px;color:var(--muted)">0 coupes</span>
           </div>
-          <p class="text-[11px] text-slate-500">Clique pour écouter, ou sur l'œil pour exclure de l'export.</p>
-          <div id="segmentsList" class="flex-1 max-h-64 overflow-y-auto scrollbar-thin flex flex-col gap-1.5 pr-1">
-            <p class="text-xs text-slate-500 py-6 text-center">Charge un média ou l'audio de démo pour voir les segments détectés.</p>
+          <div id="segmentsList" class="scroll-list">
+            <p style="font-size:12px;color:var(--dim);text-align:center;padding:24px 0;margin:0">Charge un ou plusieurs médias pour voir les segments.</p>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Pro License / Paywall Modal -->
-  <div id="licenseModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl bg-[#111622] border border-slate-700/80 shadow-2xl p-6 flex flex-col gap-4">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300">
-            <i data-lucide="crown" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="text-base font-semibold text-white">CutScript Pro — Licence à vie</h3>
-            <p class="text-xs text-slate-400">Paiement unique · Zéro abonnement · 100 % local</p>
-          </div>
+  <div id="licenseModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#fff">CutScript Pro — Licence à vie</h3>
+          <p style="margin:3px 0 0;font-size:12px;color:var(--muted)">39 € une seule fois · Export Batch .zip &amp; rushs illimités</p>
         </div>
-        <button id="btnCloseLicenseModal" type="button" class="text-slate-400 hover:text-white p-1">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <button id="btnCloseLicenseModal" type="button" style="background:none;border:none;color:var(--muted);font-size:16px">✕</button>
       </div>
 
-      <div id="paywallContextMsg" class="hidden rounded-lg bg-amber-500/10 border border-amber-500/25 px-3.5 py-2.5 text-xs text-amber-200">
-        Ton média dépasse la limite gratuite de <strong>5 minutes</strong>. Passe en Pro pour exporter l'intégralité, ou exporte un aperçu des 5 premières minutes.
+      <div id="paywallContextMsg" class="hidden" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:10px;font-size:12px;color:#fde68a">
+        L'export Batch .zip et les médias de plus de 5 min nécessitent la licence Pro.
       </div>
 
-      <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-4 flex flex-col gap-2 text-xs text-slate-300">
-        <div class="flex items-center justify-between mb-1">
-          <span class="font-semibold text-white text-sm">Accès Pro illimité</span>
-          <span class="font-mono text-lg font-bold text-emerald-400">39 € <span class="text-[11px] font-normal text-slate-400">à vie</span></span>
+      <a id="btnBuyPro" href="https://gumroad.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="justify-content:center;padding:10px">
+        Obtenir ma clé Pro (39 € à vie)
+      </a>
+      <button id="btnExport5MinPreview" type="button" class="btn hidden" style="justify-content:center">
+        Exporter l'aperçu gratuit (5 premières min.)
+      </button>
+
+      <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px">
+        <label for="licenseKeyInput" style="font-size:12px;color:#cbd5e1">Activer une clé existante :</label>
+        <div style="display:flex;gap:8px">
+          <input id="licenseKeyInput" type="text" placeholder="CUTSCRIPT-PRO-TEST" class="input-box mono" style="flex:1" />
+          <button id="btnActivateLicense" type="button" class="btn">Activer</button>
         </div>
-        <p class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> Export illimité (1h, 2h, 4h+) en FCPXML, XMEML &amp; EDL</p>
-        <p class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> Mode 0-RAM streaming pour gros rushs 4K</p>
-        <p class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> Mises à jour futures incluses</p>
-      </div>
-
-      <div class="flex flex-col gap-2">
-        <a id="btnBuyPro" href="https://gumroad.com" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs text-center transition">
-          Obtenir une clé Pro (39 € sur Gumroad / LemonSqueezy)
-        </a>
-        <button id="btnExport5MinPreview" type="button" class="hidden w-full py-2 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition">
-          Exporter uniquement l'aperçu gratuit (5 premières min.)
-        </button>
-      </div>
-
-      <div class="pt-3 border-t border-slate-800 flex flex-col gap-2">
-        <label for="licenseKeyInput" class="text-xs font-medium text-slate-300">Tu as déjà une clé de licence ?</label>
-        <div class="flex gap-2">
-          <input id="licenseKeyInput" type="text" placeholder="Ex: CUTSCRIPT-PRO-TEST" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500" />
-          <button id="btnActivateLicense" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-600 transition">Activer</button>
-        </div>
-        <p id="licenseFeedback" class="text-[11px] text-slate-500">Clé de test incluse pour démo : <span class="font-mono text-slate-300">CUTSCRIPT-PRO-TEST</span></p>
+        <p id="licenseFeedback" style="margin:0;font-size:11px;color:var(--dim)">Clé démo : <span class="mono" style="color:#cbd5e1">CUTSCRIPT-PRO-TEST</span></p>
       </div>
     </div>
   </div>
 
   <script>
-    lucide.createIcons();
-
     const LICENSE_CONFIG = {
       freeLimitSec: 300,
       gumroadProductId: '',
@@ -410,24 +515,16 @@
     };
 
     const PRESETS = {
-      podcast: { thresholdDb: -36, minSilenceMs: 450, paddingMs: 150, minSpeechMs: 140 },
+      course:  { thresholdDb: -34, minSilenceMs: 450, paddingMs: 140, minSpeechMs: 140 },
       youtube: { thresholdDb: -30, minSilenceMs: 250, paddingMs: 80,  minSpeechMs: 100 },
-      course:  { thresholdDb: -34, minSilenceMs: 500, paddingMs: 140, minSpeechMs: 120 },
+      podcast: { thresholdDb: -36, minSilenceMs: 500, paddingMs: 150, minSpeechMs: 140 },
     };
 
     const state = {
       audioCtx: null,
-      audioBuffer: null,
-      useMediaElement: false,
-      activeMediaEl: null,
-      clipName: 'media_source.mp4',
-      sampleRate: 48000,
-      channels: 2,
-      duration: 0,
-      rmsDb: null,
+      batch: [],
+      activeId: null,
       binDuration: 0.01,
-      segments: [],
-      silences: [],
       thresholdDb: -34,
       minSilenceMs: 400,
       paddingMs: 120,
@@ -436,8 +533,7 @@
       fpsKey: '25',
       autoSkip: true,
       isPlaying: false,
-      isVideo: false,
-      mediaUrl: null,
+      activeMediaEl: null,
       currentTime: 0,
       sourceNode: null,
       playStartCtxTime: 0,
@@ -493,6 +589,12 @@
       btnExportFcpxml: document.getElementById('btnExportFcpxml'),
       btnExportPremiere: document.getElementById('btnExportPremiere'),
       btnExportEdl: document.getElementById('btnExportEdl'),
+      batchCard: document.getElementById('batchCard'),
+      batchCount: document.getElementById('batchCount'),
+      batchTotalSaved: document.getElementById('batchTotalSaved'),
+      batchList: document.getElementById('batchList'),
+      batchFormatSelect: document.getElementById('batchFormatSelect'),
+      btnExportBatchZip: document.getElementById('btnExportBatchZip'),
       heroBanner: document.getElementById('heroBanner'),
       btnDismissHero: document.getElementById('btnDismissHero'),
       btnOpenPricingFromHero: document.getElementById('btnOpenPricingFromHero'),
@@ -511,15 +613,18 @@
 
     el.btnBuyPro.href = LICENSE_CONFIG.checkoutUrl;
 
+    function activeItem() {
+      return state.batch.find(item => item.id === state.activeId) || null;
+    }
+
     function updatePlanUI() {
       if (state.isPro) {
         el.planBadge.textContent = 'PRO · Illimité';
-        el.planBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        el.planBadge.className = 'badge badge-pro';
         el.btnUpgradeLabel.textContent = 'Licence Pro active';
-        el.btnUpgrade.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 transition';
       } else {
         el.planBadge.textContent = 'Gratuit (≤ 5 min)';
-        el.planBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+        el.planBadge.className = 'badge';
         el.btnUpgradeLabel.textContent = 'Passer Pro (39 €)';
       }
     }
@@ -535,7 +640,6 @@
     el.sourceDirInput.addEventListener('input', () => {
       try { localStorage.setItem('cutscript_source_dir', el.sourceDirInput.value); } catch (_) {}
     });
-
     el.btnDismissHero.addEventListener('click', () => {
       el.heroBanner.classList.add('hidden');
       try { localStorage.setItem('cutscript_hide_hero', '1'); } catch (_) {}
@@ -545,7 +649,7 @@
       state.pendingExportType = exportType;
       if (exportType) {
         el.paywallContextMsg.classList.remove('hidden');
-        el.btnExport5MinPreview.classList.remove('hidden');
+        el.btnExport5MinPreview.classList.toggle('hidden', exportType === 'batch_zip');
       } else {
         el.paywallContextMsg.classList.add('hidden');
         el.btnExport5MinPreview.classList.add('hidden');
@@ -560,8 +664,8 @@
     el.btnActivateLicense.addEventListener('click', async () => {
       const key = (el.licenseKeyInput.value || '').trim();
       if (!key) {
-        el.licenseFeedback.textContent = 'Entre une clé de licence valide.';
-        el.licenseFeedback.className = 'text-[11px] text-rose-400';
+        el.licenseFeedback.textContent = 'Entre une clé valide.';
+        el.licenseFeedback.style.color = '#fda4af';
         return;
       }
 
@@ -570,22 +674,18 @@
         valid = true;
       } else if (LICENSE_CONFIG.gumroadProductId) {
         el.btnActivateLicense.disabled = true;
-        el.licenseFeedback.textContent = 'Vérification auprès de Gumroad...';
-        el.licenseFeedback.className = 'text-[11px] text-slate-400';
+        el.licenseFeedback.textContent = 'Vérification Gumroad...';
         try {
           const resp = await fetch('https://api.gumroad.com/v2/licenses/verify', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams({
-              product_id: LICENSE_CONFIG.gumroadProductId,
-              license_key: key,
-            }),
+            body: new URLSearchParams({ product_id: LICENSE_CONFIG.gumroadProductId, license_key: key }),
           });
           const data = await resp.json();
           valid = Boolean(data && data.success && !data.purchase?.refunded && !data.purchase?.chargebacked);
         } catch (_) {
-          el.licenseFeedback.textContent = 'Erreur réseau lors de la vérification Gumroad.';
-          el.licenseFeedback.className = 'text-[11px] text-rose-400';
+          el.licenseFeedback.textContent = 'Erreur réseau Gumroad.';
+          el.licenseFeedback.style.color = '#fda4af';
           el.btnActivateLicense.disabled = false;
           return;
         }
@@ -599,15 +699,16 @@
         try { localStorage.setItem('cutscript_pro_key', key); } catch (_) {}
         updatePlanUI();
         el.licenseModal.classList.add('hidden');
-        showToast('Licence CutScript Pro activée ! Export illimité débloqué.');
+        showToast('Licence CutScript Pro activée ! Export Batch & illimité débloqués.');
         if (state.pendingExportType) {
           const t = state.pendingExportType;
           state.pendingExportType = null;
-          executeExport(t, false);
+          if (t === 'batch_zip') exportBatchZip();
+          else executeExport(activeItem(), t, false);
         }
       } else {
         el.licenseFeedback.textContent = 'Clé invalide. Utilise CUTSCRIPT-PRO-TEST pour tester.';
-        el.licenseFeedback.className = 'text-[11px] text-rose-400';
+        el.licenseFeedback.style.color = '#fda4af';
       }
     });
 
@@ -615,18 +716,14 @@
       const t = state.pendingExportType;
       state.pendingExportType = null;
       el.licenseModal.classList.add('hidden');
-      if (t) executeExport(t, true);
+      if (t && t !== 'batch_zip') executeExport(activeItem(), t, true);
     });
 
     function showToast(msg, type = 'info') {
       el.statusToastText.textContent = msg;
-      el.statusToast.className = 'rounded-lg border px-4 py-2.5 text-xs flex items-center justify-between gap-3 ' +
-        (type === 'error'
-          ? 'bg-rose-500/10 border-rose-500/30 text-rose-300'
-          : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300');
+      el.statusToast.className = 'toast ' + (type === 'error' ? 'toast-error' : 'toast-info');
       el.statusToast.classList.remove('hidden');
     }
-
     el.closeToast.addEventListener('click', () => el.statusToast.classList.add('hidden'));
 
     function formatTime(sec) {
@@ -640,12 +737,9 @@
     function formatTimecode(sec, profile) {
       let frameNumber = Math.max(0, Math.round(sec * profile.exact));
       if (profile.dropFrame && profile.nominal === 30) {
-        const dropFrames = 2;
-        const framesPer10Min = 17982;
-        const framesPerMin = 1798;
-        const d = Math.floor(frameNumber / framesPer10Min);
-        const m = frameNumber % framesPer10Min;
-        frameNumber += dropFrames * 9 * d + dropFrames * Math.max(0, Math.floor((m - dropFrames) / framesPerMin));
+        const d = Math.floor(frameNumber / 17982);
+        const m = frameNumber % 17982;
+        frameNumber += 18 * d + 2 * Math.max(0, Math.floor((m - 2) / 1798));
       }
       const tb = profile.nominal;
       const f = frameNumber % tb;
@@ -658,16 +752,12 @@
     }
 
     function escapeXml(str) {
-      return String(str).replace(/[<>&'"]/g, (c) => ({
-        '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;',
-      }[c]));
+      return String(str).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
     }
 
     function buildMediaUri(filename, isPremiere = false) {
       let dir = (el.sourceDirInput.value || '').trim();
-      if (!dir) {
-        return isPremiere ? `file://localhost/${encodeURIComponent(filename)}` : `file:///${encodeURIComponent(filename)}`;
-      }
+      if (!dir) return isPremiere ? `file://localhost/${encodeURIComponent(filename)}` : `file:///${encodeURIComponent(filename)}`;
       dir = dir.replace(/\\/g, '/');
       if (!dir.endsWith('/')) dir += '/';
       if (!dir.startsWith('/')) dir = '/' + dir;
@@ -685,20 +775,18 @@
     }
 
     function computeRmsBins(audioBuffer) {
-      const sampleRate = audioBuffer.sampleRate;
-      const binSamples = Math.max(1, Math.floor(sampleRate * state.binDuration));
+      const sr = audioBuffer.sampleRate;
+      const binSamples = Math.max(1, Math.floor(sr * state.binDuration));
       const numChannels = audioBuffer.numberOfChannels;
       const totalSamples = audioBuffer.length;
       const numBins = Math.ceil(totalSamples / binSamples);
       const channels = [];
       for (let c = 0; c < numChannels; c++) channels.push(audioBuffer.getChannelData(c));
-
       const rmsDb = new Float32Array(numBins);
       for (let b = 0; b < numBins; b++) {
         const start = b * binSamples;
         const end = Math.min(totalSamples, start + binSamples);
-        let sumSq = 0;
-        let count = 0;
+        let sumSq = 0, count = 0;
         for (let i = start; i < end; i++) {
           let mono = 0;
           for (let c = 0; c < numChannels; c++) mono += channels[c][i];
@@ -707,10 +795,9 @@
           count++;
         }
         const rms = count > 0 ? Math.sqrt(sumSq / count) : 0;
-        const db = rms > 1e-6 ? 20 * Math.log10(rms) : -100;
-        rmsDb[b] = Math.max(-100, Math.min(0, db));
+        rmsDb[b] = Math.max(-100, Math.min(0, rms > 1e-6 ? 20 * Math.log10(rms) : -100));
       }
-      state.rmsDb = rmsDb;
+      return rmsDb;
     }
 
     async function tryChunkedWavScan(file) {
@@ -718,15 +805,7 @@
       const view = new DataView(headerBuf);
       const str = (off, len) => String.fromCharCode(...new Uint8Array(headerBuf, off, len));
       if (str(0, 4) !== 'RIFF' || str(8, 4) !== 'WAVE') return null;
-
-      let offset = 12;
-      let channels = 1;
-      let sampleRate = 48000;
-      let bitsPerSample = 16;
-      let audioFormat = 1;
-      let dataStart = 0;
-      let dataSize = 0;
-
+      let offset = 12, channels = 1, sampleRate = 48000, bitsPerSample = 16, audioFormat = 1, dataStart = 0, dataSize = 0;
       while (offset + 8 <= headerBuf.byteLength) {
         const chunkId = str(offset, 4);
         const chunkSize = view.getUint32(offset + 4, true);
@@ -735,56 +814,36 @@
           channels = view.getUint16(offset + 10, true);
           sampleRate = view.getUint32(offset + 12, true);
           bitsPerSample = view.getUint16(offset + 22, true);
-        } else if (chunkId === 'data') {
-          dataStart = offset + 8;
-          dataSize = chunkSize;
-          break;
-        }
+        } else if (chunkId === 'data') { dataStart = offset + 8; dataSize = chunkSize; break; }
         offset += 8 + chunkSize + (chunkSize % 2);
       }
-
       if (!dataStart || audioFormat !== 1 || ![16, 24, 32].includes(bitsPerSample)) return null;
-
-      const bytesPerSample = bitsPerSample / 8;
-      const frameBytes = bytesPerSample * channels;
+      const bps = bitsPerSample / 8, frameBytes = bps * channels;
       const totalFrames = Math.floor(Math.min(dataSize, file.size - dataStart) / frameBytes);
       const duration = totalFrames / sampleRate;
       const binFrames = Math.max(1, Math.floor(sampleRate * state.binDuration));
       const numBins = Math.ceil(totalFrames / binFrames);
       const rmsDb = new Float32Array(numBins);
-
       el.scanProgressWrap.classList.remove('hidden');
-      const chunkFrames = binFrames * 400;
-      const chunkBytes = chunkFrames * frameBytes;
-
-      let frameCursor = 0;
-      let binIdx = 0;
+      const chunkBytes = binFrames * 400 * frameBytes;
+      let frameCursor = 0, binIdx = 0;
       while (frameCursor < totalFrames && !state.scanCancelled) {
         const byteStart = dataStart + frameCursor * frameBytes;
-        const byteEnd = Math.min(dataStart + totalFrames * frameBytes, byteStart + chunkBytes);
-        const sliceBuf = await file.slice(byteStart, byteEnd).arrayBuffer();
+        const sliceBuf = await file.slice(byteStart, Math.min(dataStart + totalFrames * frameBytes, byteStart + chunkBytes)).arrayBuffer();
         const dv = new DataView(sliceBuf);
         const framesInSlice = Math.floor(sliceBuf.byteLength / frameBytes);
-
         let localFrame = 0;
         while (localFrame < framesInSlice && binIdx < numBins) {
-          const endBinFrame = Math.min(framesInSlice, localFrame + binFrames);
-          let sumSq = 0;
-          let count = 0;
-          for (let f = localFrame; f < endBinFrame; f++) {
+          const endBin = Math.min(framesInSlice, localFrame + binFrames);
+          let sumSq = 0, count = 0;
+          for (let f = localFrame; f < endBin; f++) {
             let mono = 0;
             for (let c = 0; c < channels; c++) {
-              const pos = f * frameBytes + c * bytesPerSample;
+              const pos = f * frameBytes + c * bps;
               let val = 0;
               if (bitsPerSample === 16) val = dv.getInt16(pos, true) / 32768;
-              else if (bitsPerSample === 24) {
-                const b0 = dv.getUint8(pos);
-                const b1 = dv.getUint8(pos + 1);
-                const b2 = dv.getInt8(pos + 2);
-                val = ((b2 << 16) | (b1 << 8) | b0) / 8388608;
-              } else {
-                val = dv.getInt32(pos, true) / 2147483648;
-              }
+              else if (bitsPerSample === 24) val = ((dv.getInt8(pos + 2) << 16) | (dv.getUint8(pos + 1) << 8) | dv.getUint8(pos)) / 8388608;
+              else val = dv.getInt32(pos, true) / 2147483648;
               mono += val;
             }
             mono /= channels;
@@ -793,19 +852,16 @@
           }
           const rms = count > 0 ? Math.sqrt(sumSq / count) : 0;
           rmsDb[binIdx++] = Math.max(-100, Math.min(0, rms > 1e-6 ? 20 * Math.log10(rms) : -100));
-          localFrame = endBinFrame;
+          localFrame = endBin;
         }
-
         frameCursor += framesInSlice;
         const pct = Math.min(100, Math.round((frameCursor / totalFrames) * 100));
         el.scanProgressBar.style.width = `${pct}%`;
-        el.scanProgressLabel.textContent = `Lecture WAV par blocs (0-RAM) : ${pct} %`;
+        el.scanProgressLabel.textContent = `Lecture WAV 0-RAM : ${pct} %`;
         await new Promise(r => setTimeout(r, 0));
       }
-
       el.scanProgressWrap.classList.add('hidden');
-      if (state.scanCancelled) return { cancelled: true };
-      return { rmsDb, duration, sampleRate, channels };
+      return state.scanCancelled ? { cancelled: true } : { rmsDb, duration, sampleRate, channels };
     }
 
     async function runStreamingScan(mediaEl) {
@@ -815,129 +871,93 @@
       analyser.fftSize = 1024;
       const zeroGain = ctx.createGain();
       zeroGain.gain.value = 0;
-
-      source.connect(analyser);
-      analyser.connect(zeroGain);
-      zeroGain.connect(ctx.destination);
-
+      source.connect(analyser); analyser.connect(zeroGain); zeroGain.connect(ctx.destination);
       const duration = mediaEl.duration;
       const numBins = Math.max(1, Math.ceil(duration / state.binDuration));
       const rmsDb = new Float32Array(numBins).fill(-100);
       const timeData = new Float32Array(analyser.fftSize);
-
       el.scanProgressWrap.classList.remove('hidden');
-      mediaEl.currentTime = 0;
-      mediaEl.muted = false;
-      mediaEl.playbackRate = 16.0;
-
+      mediaEl.currentTime = 0; mediaEl.muted = false; mediaEl.playbackRate = 16.0;
       return new Promise((resolve) => {
         let lastBin = 0;
         const cleanup = () => {
-          mediaEl.pause();
-          mediaEl.playbackRate = 1.0;
-          mediaEl.currentTime = 0;
+          mediaEl.pause(); mediaEl.playbackRate = 1.0; mediaEl.currentTime = 0;
           try { source.disconnect(); analyser.disconnect(); zeroGain.disconnect(); } catch (_) {}
           el.scanProgressWrap.classList.add('hidden');
         };
-
         const step = () => {
-          if (state.scanCancelled) {
-            cleanup();
-            resolve({ cancelled: true });
-            return;
-          }
+          if (state.scanCancelled) { cleanup(); resolve({ cancelled: true }); return; }
           analyser.getFloatTimeDomainData(timeData);
           let sumSq = 0;
           for (let i = 0; i < timeData.length; i++) sumSq += timeData[i] * timeData[i];
           const rms = Math.sqrt(sumSq / timeData.length);
           const db = Math.max(-100, Math.min(0, rms > 1e-6 ? 20 * Math.log10(rms) : -100));
-
           const curBin = Math.min(numBins - 1, Math.floor(mediaEl.currentTime / state.binDuration));
           for (let b = lastBin; b <= curBin; b++) rmsDb[b] = db;
           lastBin = curBin;
-
           const pct = Math.min(100, Math.round((mediaEl.currentTime / duration) * 100));
           el.scanProgressBar.style.width = `${pct}%`;
-          el.scanProgressLabel.textContent = `Scan streaming 16x (0-RAM) : ${pct} % (${formatTime(mediaEl.currentTime)} / ${formatTime(duration)})`;
-
-          if (mediaEl.ended || mediaEl.currentTime >= duration - 0.05) {
-            cleanup();
-            resolve({ rmsDb, duration });
-            return;
-          }
+          el.scanProgressLabel.textContent = `Scan streaming 16x : ${pct} %`;
+          if (mediaEl.ended || mediaEl.currentTime >= duration - 0.05) { cleanup(); resolve({ rmsDb, duration }); return; }
           requestAnimationFrame(step);
         };
-
-        mediaEl.play().then(() => requestAnimationFrame(step)).catch(() => {
-          cleanup();
-          resolve({ error: true });
-        });
+        mediaEl.play().then(() => requestAnimationFrame(step)).catch(() => { cleanup(); resolve({ error: true }); });
       });
     }
 
-    function detectSegments() {
-      if (!state.rmsDb || state.rmsDb.length === 0) return;
-
+    function computeSegmentsForItem(item) {
+      if (!item || !item.rmsDb) return;
+      const bins = item.rmsDb;
+      const n = bins.length;
+      const attackDb = state.thresholdDb;
+      const releaseDb = Math.max(-90, state.thresholdDb - 4);
       const minSilenceBins = Math.max(1, Math.round((state.minSilenceMs / 1000) / state.binDuration));
       const minSpeechSec = state.minSpeechMs / 1000;
       const paddingSec = state.paddingMs / 1000;
-      const bins = state.rmsDb;
-      const n = bins.length;
 
-      const isSilent = new Uint8Array(n);
+      const isSpeechRaw = new Uint8Array(n);
+      let speaking = false;
+      for (let b = 0; b < n; b++) {
+        if (!speaking && bins[b] >= attackDb) speaking = true;
+        else if (speaking && bins[b] < releaseDb) speaking = false;
+        isSpeechRaw[b] = speaking ? 1 : 0;
+      }
+
       let i = 0;
       while (i < n) {
-        if (bins[i] < state.thresholdDb) {
+        if (isSpeechRaw[i] === 0) {
           let j = i;
-          while (j < n && bins[j] < state.thresholdDb) j++;
-          if (j - i >= minSilenceBins) {
-            for (let k = i; k < j; k++) isSilent[k] = 1;
+          while (j < n && isSpeechRaw[j] === 0) j++;
+          if (j - i < minSilenceBins && i > 0 && j < n) {
+            for (let k = i; k < j; k++) isSpeechRaw[k] = 1;
           }
           i = j;
-        } else {
-          i++;
-        }
+        } else i++;
       }
 
       const rawSegments = [];
-      let inSpeech = false;
-      let segStart = 0;
+      let inSeg = false, segStart = 0;
       for (let b = 0; b < n; b++) {
-        if (!isSilent[b] && !inSpeech) {
-          inSpeech = true;
-          segStart = b * state.binDuration;
-        } else if (isSilent[b] && inSpeech) {
-          inSpeech = false;
+        if (isSpeechRaw[b] && !inSeg) { inSeg = true; segStart = b * state.binDuration; }
+        else if (!isSpeechRaw[b] && inSeg) {
+          inSeg = false;
           const segEnd = b * state.binDuration;
           if (segEnd - segStart >= minSpeechSec) {
-            rawSegments.push({
-              start: Math.max(0, segStart - paddingSec),
-              end: Math.min(state.duration, segEnd + paddingSec),
-            });
+            rawSegments.push({ start: Math.max(0, segStart - paddingSec), end: Math.min(item.duration, segEnd + paddingSec) });
           }
         }
       }
-      if (inSpeech) {
-        const segEnd = state.duration;
-        if (segEnd - segStart >= minSpeechSec) {
-          rawSegments.push({
-            start: Math.max(0, segStart - paddingSec),
-            end: segEnd,
-          });
-        }
+      if (inSeg && item.duration - segStart >= minSpeechSec) {
+        rawSegments.push({ start: Math.max(0, segStart - paddingSec), end: item.duration });
       }
 
       const merged = [];
       for (const seg of rawSegments) {
-        if (merged.length === 0) {
-          merged.push({ id: 1, ...seg, enabled: true });
-        } else {
+        if (merged.length === 0) merged.push({ id: 1, ...seg, enabled: true });
+        else {
           const prev = merged[merged.length - 1];
-          if (seg.start <= prev.end + 0.02) {
-            prev.end = Math.max(prev.end, seg.end);
-          } else {
-            merged.push({ id: merged.length + 1, ...seg, enabled: true });
-          }
+          if (seg.start <= prev.end + 0.02) prev.end = Math.max(prev.end, seg.end);
+          else merged.push({ id: merged.length + 1, ...seg, enabled: true });
         }
       }
 
@@ -947,768 +967,597 @@
         if (seg.start > cursor + 0.005) silences.push({ start: cursor, end: seg.start });
         cursor = seg.end;
       }
-      if (cursor < state.duration - 0.005) silences.push({ start: cursor, end: state.duration });
+      if (cursor < item.duration - 0.005) silences.push({ start: cursor, end: item.duration });
 
-      state.segments = merged;
-      state.silences = silences;
+      item.segments = merged;
+      item.silences = silences;
+    }
+
+    function recomputeAllBatch() {
+      state.batch.forEach(computeSegmentsForItem);
+      renderBatchList();
       updateStatsAndList();
       drawWaveform();
     }
 
-    function getActiveSegments() {
-      return state.segments.filter(s => s.enabled);
-    }
+    function renderBatchList() {
+      if (state.batch.length === 0) { el.batchCard.classList.add('hidden'); return; }
+      el.batchCard.classList.remove('hidden');
+      el.batchCount.textContent = String(state.batch.length);
+      let totalSaved = 0;
+      state.batch.forEach(it => {
+        const kept = it.segments.filter(s => s.enabled).reduce((a, s) => a + (s.end - s.start), 0);
+        totalSaved += Math.max(0, it.duration - kept);
+      });
+      el.batchTotalSaved.textContent = `${totalSaved.toFixed(1)}s économisés`;
+      el.btnExportBatchZip.disabled = state.batch.length === 0;
 
-    function updateStatsAndList() {
-      const active = getActiveSegments();
-      const keptDuration = active.reduce((acc, s) => acc + (s.end - s.start), 0);
-      const savedSec = Math.max(0, state.duration - keptDuration);
-      const savedPct = state.duration > 0 ? Math.round((savedSec / state.duration) * 100) : 0;
-
-      el.statOriginal.textContent = formatTime(state.duration);
-      el.statCut.textContent = formatTime(keptDuration);
-      el.statSaved.textContent = `${savedSec.toFixed(1)}s (${savedPct} %)`;
-      el.statSegments.textContent = `${active.length} / ${state.segments.length}`;
-      el.segmentsBadge.textContent = `${state.silences.length} coupe${state.silences.length > 1 ? 's' : ''}`;
-      el.timeDisplay.textContent = `${formatTime(state.currentTime)} / ${formatTime(state.duration)}`;
-
-      const canExport = active.length > 0 && state.duration > 0;
-      el.btnExportFcpxml.disabled = !canExport;
-      el.btnExportPremiere.disabled = !canExport;
-      el.btnExportEdl.disabled = !canExport;
-      el.btnAutoCalibrate.disabled = !state.rmsDb || state.rmsDb.length === 0;
-
-      if (state.segments.length === 0) {
-        el.segmentsList.innerHTML = '<p class="text-xs text-slate-500 py-6 text-center">Aucun segment détecté avec ce seuil.</p>';
-        return;
-      }
-
-      el.segmentsList.innerHTML = state.segments.map((seg, idx) => {
-        const dur = (seg.end - seg.start).toFixed(2);
-        const dimClass = seg.enabled ? 'bg-slate-900/70 border-slate-800/80' : 'bg-slate-950/50 border-slate-900 opacity-50';
-        const badgeClass = seg.enabled ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-500';
+      el.batchList.innerHTML = state.batch.map(it => {
+        const activeSegs = it.segments.filter(s => s.enabled);
+        const kept = activeSegs.reduce((a, s) => a + (s.end - s.start), 0);
+        const isAct = it.id === state.activeId;
         return `
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border ${dimClass} transition">
-            <button type="button" data-seek="${seg.start}" class="seg-seek flex-1 text-left flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-[11px] font-mono px-1.5 py-0.5 rounded ${badgeClass}">#${idx + 1}</span>
-                <span class="font-mono text-xs text-slate-200">${formatTime(seg.start)} → ${formatTime(seg.end)}</span>
-              </div>
-              <span class="font-mono text-[11px] text-slate-400">${dur}s</span>
-            </button>
-            <button type="button" data-toggle-id="${seg.id}" title="${seg.enabled ? 'Exclure ce segment' : 'Réactiver ce segment'}" class="seg-toggle p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white transition">
-              <i data-lucide="${seg.enabled ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
+          <div class="batch-row ${isAct ? 'active' : ''}">
+            <button type="button" data-select-batch="${it.id}" class="seg-seek">
+              <span style="font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px">${escapeXml(it.clipName)}</span>
+              <span class="mono" style="font-size:11px;color:var(--muted)">${formatTime(it.duration)} → <span style="color:var(--emerald)">${formatTime(kept)}</span> (${activeSegs.length} clips)</span>
             </button>
           </div>
         `;
       }).join('');
-      lucide.createIcons();
+    }
+
+    el.batchList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-select-batch]');
+      if (!btn) return;
+      selectBatchItem(Number(btn.dataset.selectBatch));
+    });
+
+    function selectBatchItem(id) {
+      stopPlayback(true);
+      state.activeId = id;
+      const item = activeItem();
+      if (!item) return;
+
+      if (item.isVideo) {
+        el.videoPlayer.src = item.mediaUrl;
+        el.videoCard.classList.remove('hidden');
+        state.activeMediaEl = el.videoPlayer;
+      } else if (item.useMediaElement) {
+        el.audioFallbackPlayer.src = item.mediaUrl;
+        el.videoCard.classList.add('hidden');
+        state.activeMediaEl = el.audioFallbackPlayer;
+      } else {
+        el.videoPlayer.removeAttribute('src');
+        el.videoCard.classList.add('hidden');
+        state.activeMediaEl = null;
+      }
+
+      el.btnPlay.disabled = false;
+      el.btnStop.disabled = false;
+      el.fileName.textContent = item.clipName;
+      el.fileMeta.textContent = `${item.sampleRate} Hz · ${item.channels} canal(aux) · ${formatTime(item.duration)}`;
+      renderBatchList();
+      updateStatsAndList();
+      drawWaveform();
+    }
+
+    function updateStatsAndList() {
+      const item = activeItem();
+      if (!item) return;
+      const active = item.segments.filter(s => s.enabled);
+      const keptDuration = active.reduce((acc, s) => acc + (s.end - s.start), 0);
+      const savedSec = Math.max(0, item.duration - keptDuration);
+      const savedPct = item.duration > 0 ? Math.round((savedSec / item.duration) * 100) : 0;
+
+      el.statOriginal.textContent = formatTime(item.duration);
+      el.statCut.textContent = formatTime(keptDuration);
+      el.statSaved.textContent = `${savedSec.toFixed(1)}s (${savedPct} %)`;
+      el.statSegments.textContent = `${active.length} / ${item.segments.length}`;
+      el.segmentsBadge.textContent = `${item.silences.length} coupe${item.silences.length > 1 ? 's' : ''}`;
+      el.timeDisplay.textContent = `${formatTime(state.currentTime)} / ${formatTime(item.duration)}`;
+
+      const canExport = active.length > 0 && item.duration > 0;
+      el.btnExportFcpxml.disabled = !canExport;
+      el.btnExportPremiere.disabled = !canExport;
+      el.btnExportEdl.disabled = !canExport;
+      el.btnAutoCalibrate.disabled = !item.rmsDb || item.rmsDb.length === 0;
+
+      if (item.segments.length === 0) {
+        el.segmentsList.innerHTML = '<p style="font-size:12px;color:var(--dim);text-align:center;padding:24px 0;margin:0">Aucun segment détecté.</p>';
+        return;
+      }
+
+      el.segmentsList.innerHTML = item.segments.map((seg, idx) => `
+        <div class="seg-row ${seg.enabled ? '' : 'dim'}">
+          <button type="button" data-seek="${seg.start}" class="seg-seek">
+            <span><span class="mono" style="color:var(--emerald);margin-right:6px">#${idx + 1}</span><span class="mono">${formatTime(seg.start)} → ${formatTime(seg.end)}</span></span>
+            <span class="mono" style="font-size:11px;color:var(--muted)">${(seg.end - seg.start).toFixed(2)}s</span>
+          </button>
+          <button type="button" data-toggle-id="${seg.id}" class="seg-toggle" title="Exclure/Inclure" style="background:none;border:none;color:var(--muted);font-size:12px">
+            ${seg.enabled ? '👁' : '🚫'}
+          </button>
+        </div>
+      `).join('');
     }
 
     el.segmentsList.addEventListener('click', (e) => {
+      const item = activeItem();
+      if (!item) return;
       const toggleBtn = e.target.closest('.seg-toggle');
       if (toggleBtn) {
-        const id = Number(toggleBtn.dataset.toggleId);
-        const seg = state.segments.find(s => s.id === id);
-        if (seg) {
-          seg.enabled = !seg.enabled;
-          updateStatsAndList();
-          drawWaveform();
-        }
+        const seg = item.segments.find(s => s.id === Number(toggleBtn.dataset.toggleId));
+        if (seg) { seg.enabled = !seg.enabled; renderBatchList(); updateStatsAndList(); drawWaveform(); }
         return;
       }
       const seekBtn = e.target.closest('.seg-seek');
-      if (seekBtn && (state.audioBuffer || state.useMediaElement)) {
-        seekTo(parseFloat(seekBtn.dataset.seek), true);
-      }
+      if (seekBtn) seekTo(parseFloat(seekBtn.dataset.seek), true);
     });
 
     function drawWaveform() {
+      const item = activeItem();
       const canvas = el.waveCanvas;
       const wrapper = el.waveScroll;
       const baseWidth = Math.max(300, wrapper.clientWidth - 2);
       const width = Math.round(baseWidth * state.zoom);
       const height = 208;
       const dpr = window.devicePixelRatio || 1;
-
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
-
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
-
       ctx.fillStyle = '#080b10';
       ctx.fillRect(0, 0, width, height);
 
-      if (!state.rmsDb || state.rmsDb.length === 0 || state.duration <= 0) {
+      if (!item || !item.rmsDb || item.duration <= 0) {
         ctx.fillStyle = '#475569';
-        ctx.font = '12px Inter, sans-serif';
+        ctx.font = '12px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Importe un fichier audio/vidéo ou clique sur "Audio de démo"', width / 2, height / 2);
+        ctx.fillText('Importe un ou plusieurs médias ou clique sur "Audio de démo"', width / 2, height / 2);
         return;
       }
 
-      for (const seg of state.segments) {
-        const x1 = (seg.start / state.duration) * width;
-        const x2 = (seg.end / state.duration) * width;
-        ctx.fillStyle = seg.enabled ? 'rgba(16, 185, 129, 0.12)' : 'rgba(244, 63, 94, 0.10)';
-        ctx.fillRect(x1, 0, Math.max(1, x2 - x1), height);
+      for (const seg of item.segments) {
+        ctx.fillStyle = seg.enabled ? 'rgba(16,185,129,0.12)' : 'rgba(244,63,94,0.10)';
+        ctx.fillRect((seg.start / item.duration) * width, 0, Math.max(1, ((seg.end - seg.start) / item.duration) * width), height);
       }
-      for (const sil of state.silences) {
-        const x1 = (sil.start / state.duration) * width;
-        const x2 = (sil.end / state.duration) * width;
-        ctx.fillStyle = 'rgba(244, 63, 94, 0.10)';
-        ctx.fillRect(x1, 0, Math.max(1, x2 - x1), height);
+      for (const sil of item.silences) {
+        ctx.fillStyle = 'rgba(244,63,94,0.10)';
+        ctx.fillRect((sil.start / item.duration) * width, 0, Math.max(1, ((sil.end - sil.start) / item.duration) * width), height);
       }
 
       const midY = height / 2;
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, midY);
-      ctx.lineTo(width, midY);
-      ctx.stroke();
+      ctx.strokeStyle = 'rgba(148,163,184,0.15)';
+      ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(width, midY); ctx.stroke();
 
-      const bins = state.rmsDb;
+      const bins = item.rmsDb;
       const barCount = Math.min(width, bins.length);
       const step = bins.length / barCount;
-      const activeSegs = getActiveSegments();
+      const activeSegs = item.segments.filter(s => s.enabled);
 
       for (let x = 0; x < barCount; x++) {
         const binIdx = Math.min(bins.length - 1, Math.floor(x * step));
-        const db = bins[binIdx];
-        const norm = Math.max(0.02, (db + 65) / 65);
+        const norm = Math.max(0.02, (bins[binIdx] + 65) / 65);
         const barH = Math.min(height - 16, norm * (height - 20));
         const t = binIdx * state.binDuration;
-        const kept = activeSegs.some(s => t >= s.start && t <= s.end);
-        ctx.fillStyle = kept ? '#10b981' : '#64748b';
-        const px = (x / barCount) * width;
-        ctx.fillRect(px, midY - barH / 2, Math.max(1, width / barCount - 0.5), barH);
+        ctx.fillStyle = activeSegs.some(s => t >= s.start && t <= s.end) ? '#10b981' : '#64748b';
+        ctx.fillRect((x / barCount) * width, midY - barH / 2, Math.max(1, width / barCount - 0.5), barH);
       }
 
       const threshNorm = Math.max(0.02, (state.thresholdDb + 65) / 65);
       const threshOffset = (threshNorm * (height - 20)) / 2;
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.strokeStyle = 'rgba(251,191,36,0.55)';
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.moveTo(0, midY - threshOffset);
-      ctx.lineTo(width, midY - threshOffset);
-      ctx.moveTo(0, midY + threshOffset);
-      ctx.lineTo(width, midY + threshOffset);
+      ctx.moveTo(0, midY - threshOffset); ctx.lineTo(width, midY - threshOffset);
+      ctx.moveTo(0, midY + threshOffset); ctx.lineTo(width, midY + threshOffset);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      const playX = (state.currentTime / state.duration) * width;
-      ctx.strokeStyle = '#f8fafc';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(playX, 0);
-      ctx.lineTo(playX, height);
-      ctx.stroke();
+      const playX = (state.currentTime / item.duration) * width;
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(playX, 0); ctx.lineTo(playX, height); ctx.stroke();
     }
 
     el.waveCanvas.addEventListener('click', (e) => {
-      if ((!state.audioBuffer && !state.useMediaElement) || state.duration <= 0) return;
+      const item = activeItem();
+      if (!item || item.duration <= 0) return;
       const rect = el.waveCanvas.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      seekTo(ratio * state.duration, state.isPlaying);
+      seekTo(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * item.duration, state.isPlaying);
     });
 
     function stopPlayback(resetToZero = false) {
-      if (state.rafId) {
-        cancelAnimationFrame(state.rafId);
-        state.rafId = null;
-      }
-      if (state.sourceNode) {
-        try { state.sourceNode.stop(); } catch (_) {}
-        state.sourceNode.disconnect();
-        state.sourceNode = null;
-      }
-      if (state.activeMediaEl && !state.activeMediaEl.paused) {
-        state.activeMediaEl.pause();
-      }
+      if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+      if (state.sourceNode) { try { state.sourceNode.stop(); } catch (_) {} state.sourceNode.disconnect(); state.sourceNode = null; }
+      if (state.activeMediaEl && !state.activeMediaEl.paused) state.activeMediaEl.pause();
       state.isPlaying = false;
-      el.playLabel.textContent = 'Lire';
+      el.playLabel.textContent = '▶ Lire';
       if (resetToZero) {
         state.currentTime = 0;
         if (state.activeMediaEl) state.activeMediaEl.currentTime = 0;
       }
-      el.timeDisplay.textContent = `${formatTime(state.currentTime)} / ${formatTime(state.duration)}`;
+      const item = activeItem();
+      el.timeDisplay.textContent = `${formatTime(state.currentTime)} / ${formatTime(item ? item.duration : 0)}`;
       drawWaveform();
     }
 
-    function findNextKeptTime(t) {
-      for (const seg of getActiveSegments()) {
+    function findNextKeptTime(item, t) {
+      for (const seg of item.segments.filter(s => s.enabled)) {
         if (t >= seg.start && t < seg.end - 0.01) return t;
         if (seg.start > t) return seg.start;
       }
       return null;
     }
 
-    function startAudioNodeAt(offset) {
+    function startAudioNodeAt(item, offset) {
       const ctx = ensureAudioContext();
-      if (state.sourceNode) {
-        try { state.sourceNode.stop(); } catch (_) {}
-        state.sourceNode.disconnect();
-      }
+      if (state.sourceNode) { try { state.sourceNode.stop(); } catch (_) {} state.sourceNode.disconnect(); }
       const src = ctx.createBufferSource();
-      src.buffer = state.audioBuffer;
+      src.buffer = item.audioBuffer;
       src.connect(ctx.destination);
-      src.start(0, Math.max(0, Math.min(state.duration - 0.01, offset)));
+      src.start(0, Math.max(0, Math.min(item.duration - 0.01, offset)));
       state.sourceNode = src;
       state.playStartCtxTime = ctx.currentTime;
       state.playStartOffset = offset;
     }
 
     function seekTo(timeSec, continuePlaying) {
-      state.currentTime = Math.max(0, Math.min(state.duration, timeSec));
-      if (state.useMediaElement && state.activeMediaEl) {
-        state.activeMediaEl.currentTime = state.currentTime;
-      }
+      const item = activeItem();
+      if (!item) return;
+      state.currentTime = Math.max(0, Math.min(item.duration, timeSec));
+      if (item.useMediaElement && state.activeMediaEl) state.activeMediaEl.currentTime = state.currentTime;
       if (continuePlaying) {
-        if (!state.useMediaElement) startAudioNodeAt(state.currentTime);
+        if (!item.useMediaElement) startAudioNodeAt(item, state.currentTime);
         if (!state.isPlaying) startPlayback();
       } else {
-        el.timeDisplay.textContent = `${formatTime(state.currentTime)} / ${formatTime(state.duration)}`;
+        el.timeDisplay.textContent = `${formatTime(state.currentTime)} / ${formatTime(item.duration)}`;
         drawWaveform();
       }
     }
 
     function startPlayback() {
-      if (!state.audioBuffer && !state.useMediaElement) return;
-      if (state.currentTime >= state.duration - 0.05) state.currentTime = 0;
+      const item = activeItem();
+      if (!item) return;
+      if (state.currentTime >= item.duration - 0.05) state.currentTime = 0;
       if (state.autoSkip) {
-        const next = findNextKeptTime(state.currentTime);
-        if (next === null) {
-          stopPlayback(true);
-          return;
-        }
+        const next = findNextKeptTime(item, state.currentTime);
+        if (next === null) { stopPlayback(true); return; }
         state.currentTime = next;
       }
-
       state.isPlaying = true;
-      el.playLabel.textContent = 'Pause';
-
-      if (state.useMediaElement && state.activeMediaEl) {
+      el.playLabel.textContent = '⏸ Pause';
+      if (item.useMediaElement && state.activeMediaEl) {
         state.activeMediaEl.playbackRate = 1.0;
         state.activeMediaEl.currentTime = state.currentTime;
         state.activeMediaEl.play();
       } else {
-        startAudioNodeAt(state.currentTime);
+        startAudioNodeAt(item, state.currentTime);
       }
-
       const tick = () => {
         if (!state.isPlaying) return;
-        state.currentTime = (state.useMediaElement && state.activeMediaEl)
+        const curItem = activeItem();
+        if (!curItem) { stopPlayback(true); return; }
+        state.currentTime = (curItem.useMediaElement && state.activeMediaEl)
           ? state.activeMediaEl.currentTime
           : state.playStartOffset + (state.audioCtx.currentTime - state.playStartCtxTime);
-
-        if (state.currentTime >= state.duration) {
-          stopPlayback(true);
-          return;
-        }
-
+        if (state.currentTime >= curItem.duration) { stopPlayback(true); return; }
         if (state.autoSkip) {
-          const active = getActiveSegments();
-          const inKept = active.some(s => state.currentTime >= s.start - 0.01 && state.currentTime < s.end);
-          if (!inKept) {
-            const next = findNextKeptTime(state.currentTime);
-            if (next === null) {
-              stopPlayback(true);
-              return;
-            }
+          const active = curItem.segments.filter(s => s.enabled);
+          if (!active.some(s => state.currentTime >= s.start - 0.01 && state.currentTime < s.end)) {
+            const next = findNextKeptTime(curItem, state.currentTime);
+            if (next === null) { stopPlayback(true); return; }
             if (Math.abs(next - state.currentTime) > 0.03) {
               state.currentTime = next;
-              if (state.useMediaElement && state.activeMediaEl) state.activeMediaEl.currentTime = next;
-              else startAudioNodeAt(next);
+              if (curItem.useMediaElement && state.activeMediaEl) state.activeMediaEl.currentTime = next;
+              else startAudioNodeAt(curItem, next);
             }
           }
         }
-
-        el.timeDisplay.textContent = `${formatTime(state.currentTime)} / ${formatTime(state.duration)}`;
+        el.timeDisplay.textContent = `${formatTime(state.currentTime)} / ${formatTime(curItem.duration)}`;
         drawWaveform();
         state.rafId = requestAnimationFrame(tick);
       };
       state.rafId = requestAnimationFrame(tick);
     }
 
-    el.btnPlay.addEventListener('click', () => {
-      if (!state.audioBuffer && !state.useMediaElement) return;
-      if (state.isPlaying) stopPlayback(false);
-      else startPlayback();
-    });
-
+    el.btnPlay.addEventListener('click', () => { if (state.isPlaying) stopPlayback(false); else startPlayback(); });
     el.btnStop.addEventListener('click', () => stopPlayback(true));
-    el.toggleAutoSkip.addEventListener('change', (e) => { state.autoSkip = e.target.checked; });
-    el.fpsSelect.addEventListener('change', (e) => { state.fpsKey = e.target.value; });
+    el.toggleAutoSkip.addEventListener('change', e => { state.autoSkip = e.target.checked; });
+    el.fpsSelect.addEventListener('change', e => { state.fpsKey = e.target.value; });
     el.btnCancelScan.addEventListener('click', () => { state.scanCancelled = true; });
 
     window.addEventListener('keydown', (e) => {
-      if (!state.audioBuffer && !state.useMediaElement) return;
-      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
-      if (e.code === 'Space') {
-        e.preventDefault();
-        if (state.isPlaying) stopPlayback(false);
-        else startPlayback();
-      } else if (e.code === 'ArrowLeft') {
-        e.preventDefault();
-        seekTo(state.currentTime - 1, state.isPlaying);
-      } else if (e.code === 'ArrowRight') {
-        e.preventDefault();
-        seekTo(state.currentTime + 1, state.isPlaying);
-      }
+      if (!activeItem() || ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      if (e.code === 'Space') { e.preventDefault(); if (state.isPlaying) stopPlayback(false); else startPlayback(); }
+      else if (e.code === 'ArrowLeft') { e.preventDefault(); seekTo(state.currentTime - 1, state.isPlaying); }
+      else if (e.code === 'ArrowRight') { e.preventDefault(); seekTo(state.currentTime + 1, state.isPlaying); }
     });
 
     function applyParams(p) {
-      state.thresholdDb = p.thresholdDb;
-      state.minSilenceMs = p.minSilenceMs;
-      state.paddingMs = p.paddingMs;
-      state.minSpeechMs = p.minSpeechMs;
-      el.paramThreshold.value = p.thresholdDb;
-      el.paramMinSilence.value = p.minSilenceMs;
-      el.paramPadding.value = p.paddingMs;
-      el.paramMinSpeech.value = p.minSpeechMs;
+      state.thresholdDb = p.thresholdDb; state.minSilenceMs = p.minSilenceMs;
+      state.paddingMs = p.paddingMs; state.minSpeechMs = p.minSpeechMs;
+      el.paramThreshold.value = p.thresholdDb; el.paramMinSilence.value = p.minSilenceMs;
+      el.paramPadding.value = p.paddingMs; el.paramMinSpeech.value = p.minSpeechMs;
       el.valThreshold.textContent = `${p.thresholdDb} dB`;
       el.valMinSilence.textContent = `${p.minSilenceMs} ms`;
       el.valPadding.textContent = `${p.paddingMs} ms`;
       el.valMinSpeech.textContent = `${p.minSpeechMs} ms`;
-      detectSegments();
+      recomputeAllBatch();
     }
 
-    el.paramThreshold.addEventListener('input', (e) => {
-      state.thresholdDb = Number(e.target.value);
-      el.valThreshold.textContent = `${state.thresholdDb} dB`;
-      detectSegments();
-    });
-    el.paramMinSilence.addEventListener('input', (e) => {
-      state.minSilenceMs = Number(e.target.value);
-      el.valMinSilence.textContent = `${state.minSilenceMs} ms`;
-      detectSegments();
-    });
-    el.paramPadding.addEventListener('input', (e) => {
-      state.paddingMs = Number(e.target.value);
-      el.valPadding.textContent = `${state.paddingMs} ms`;
-      detectSegments();
-    });
-    el.paramMinSpeech.addEventListener('input', (e) => {
-      state.minSpeechMs = Number(e.target.value);
-      el.valMinSpeech.textContent = `${state.minSpeechMs} ms`;
-      detectSegments();
-    });
-
-    el.btnResetParams.addEventListener('click', () => {
-      applyParams({ thresholdDb: -34, minSilenceMs: 400, paddingMs: 120, minSpeechMs: 120 });
-    });
+    el.paramThreshold.addEventListener('input', e => { state.thresholdDb = Number(e.target.value); el.valThreshold.textContent = `${state.thresholdDb} dB`; recomputeAllBatch(); });
+    el.paramMinSilence.addEventListener('input', e => { state.minSilenceMs = Number(e.target.value); el.valMinSilence.textContent = `${state.minSilenceMs} ms`; recomputeAllBatch(); });
+    el.paramPadding.addEventListener('input', e => { state.paddingMs = Number(e.target.value); el.valPadding.textContent = `${state.paddingMs} ms`; recomputeAllBatch(); });
+    el.paramMinSpeech.addEventListener('input', e => { state.minSpeechMs = Number(e.target.value); el.valMinSpeech.textContent = `${state.minSpeechMs} ms`; recomputeAllBatch(); });
+    el.btnResetParams.addEventListener('click', () => applyParams({ thresholdDb: -34, minSilenceMs: 400, paddingMs: 120, minSpeechMs: 120 }));
 
     document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const p = PRESETS[btn.dataset.preset];
-        if (p) {
-          applyParams(p);
-          showToast(`Preset « ${btn.textContent} » appliqué.`);
-        }
+        if (p) { applyParams(p); showToast(`Preset « ${btn.textContent} » appliqué.`); }
       });
     });
 
     el.btnAutoCalibrate.addEventListener('click', () => {
-      if (!state.rmsDb || state.rmsDb.length === 0) return;
-      const sorted = Array.from(state.rmsDb).sort((a, b) => a - b);
+      const item = activeItem();
+      if (!item || !item.rmsDb) return;
+      const sorted = Array.from(item.rmsDb).sort((a, b) => a - b);
       const noiseFloor = sorted[Math.floor(sorted.length * 0.15)];
       const optimal = Math.max(-55, Math.min(-18, Math.round(noiseFloor + 8)));
       state.thresholdDb = optimal;
       el.paramThreshold.value = optimal;
       el.valThreshold.textContent = `${optimal} dB`;
-      detectSegments();
-      showToast(`Seuil auto-calibré à ${optimal} dB (bruit de fond détecté : ${noiseFloor.toFixed(1)} dB).`);
+      recomputeAllBatch();
+      showToast(`Seuil auto-calibré à ${optimal} dB (bruit de fond : ${noiseFloor.toFixed(1)} dB).`);
     });
 
     document.querySelectorAll('.zoom-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.zoom = Number(btn.dataset.zoom);
-        document.querySelectorAll('.zoom-btn').forEach(b => {
-          const active = Number(b.dataset.zoom) === state.zoom;
-          b.className = active
-            ? 'zoom-btn px-2 py-0.5 rounded text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-            : 'zoom-btn px-2 py-0.5 rounded text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700';
-        });
+        document.querySelectorAll('.zoom-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.zoom) === state.zoom));
         drawWaveform();
       });
     });
 
-    function downloadTextFile(filename, content, mime = 'text/plain') {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    }
+    function baseNameNoExt(name) { return name.replace(/\.[^/.]+$/, '') || 'cutscript'; }
 
-    function baseNameNoExt(name) {
-      return name.replace(/\.[^/.]+$/, '') || 'cutscript_timeline';
-    }
-
-    function handleExportClick(type) {
-      if (!state.isPro && state.duration > LICENSE_CONFIG.freeLimitSec) {
-        openLicenseModal(type);
-        return;
-      }
-      executeExport(type, false);
-    }
-
-    function executeExport(type, limitToFreeWindow) {
-      let segs = getActiveSegments();
+    function buildExportContent(item, type, limitToFreeWindow = false) {
+      let segs = item.segments.filter(s => s.enabled);
       if (limitToFreeWindow) {
-        segs = segs
-          .filter(s => s.start < LICENSE_CONFIG.freeLimitSec)
-          .map(s => ({ ...s, end: Math.min(s.end, LICENSE_CONFIG.freeLimitSec) }));
+        segs = segs.filter(s => s.start < LICENSE_CONFIG.freeLimitSec).map(s => ({ ...s, end: Math.min(s.end, LICENSE_CONFIG.freeLimitSec) }));
       }
-      if (segs.length === 0) {
-        showToast('Aucun segment actif dans la plage exportable.', 'error');
-        return;
-      }
-
+      if (segs.length === 0) return null;
       const profile = FPS_PROFILES[state.fpsKey] || FPS_PROFILES['25'];
       const suffix = limitToFreeWindow ? '_preview5m' : '';
 
       if (type === 'edl') {
-        const lines = [
-          `TITLE: ${baseNameNoExt(state.clipName)}_CutScript`,
-          `FCM: ${profile.dropFrame ? 'DROP FRAME' : 'NON-DROP FRAME'}`,
-          '',
-        ];
+        const lines = [`TITLE: ${baseNameNoExt(item.clipName)}_CutScript`, `FCM: ${profile.dropFrame ? 'DROP FRAME' : 'NON-DROP FRAME'}`, ''];
         let recCursor = 0;
         segs.forEach((seg, idx) => {
-          const num = String(idx + 1).padStart(3, '0');
           const dur = seg.end - seg.start;
-          const srcIn = formatTimecode(seg.start, profile);
-          const srcOut = formatTimecode(seg.end, profile);
-          const recIn = formatTimecode(recCursor, profile);
-          const recOut = formatTimecode(recCursor + dur, profile);
-          lines.push(`${num}  AX       AA/V  C        ${srcIn} ${srcOut} ${recIn} ${recOut}`);
-          lines.push(`* FROM CLIP NAME: ${state.clipName}`);
+          lines.push(`${String(idx + 1).padStart(3, '0')}  AX       AA/V  C        ${formatTimecode(seg.start, profile)} ${formatTimecode(seg.end, profile)} ${formatTimecode(recCursor, profile)} ${formatTimecode(recCursor + dur, profile)}`);
+          lines.push(`* FROM CLIP NAME: ${item.clipName}`);
           recCursor += dur;
         });
-        const outName = `${baseNameNoExt(state.clipName)}${suffix}_cutscript.edl`;
-        downloadTextFile(outName, lines.join('\n'), 'text/plain');
-        showToast(`Export EDL réussi : ${outName} (${segs.length} coupes · ${state.fpsKey}).`);
-      } else if (type === 'fcpxml') {
+        return { filename: `${baseNameNoExt(item.clipName)}${suffix}_cutscript.edl`, content: lines.join('\n'), mime: 'text/plain' };
+      }
+      if (type === 'fcpxml') {
         const frameDur = `${profile.den}/${profile.num}s`;
-        const totalFrames = Math.max(1, Math.round(state.duration * profile.exact));
-        const safeName = escapeXml(state.clipName);
-        const base = escapeXml(baseNameNoExt(state.clipName));
-        const mediaUri = escapeXml(buildMediaUri(state.clipName, false));
-
+        const totalFrames = Math.max(1, Math.round(item.duration * profile.exact));
+        const safeName = escapeXml(item.clipName);
+        const mediaUri = escapeXml(buildMediaUri(item.clipName, false));
         let offsetFrames = 0;
-        const clipsXml = segs.map((seg) => {
+        const clipsXml = segs.map(seg => {
           const startF = Math.round(seg.start * profile.exact);
           const durF = Math.max(1, Math.round((seg.end - seg.start) * profile.exact));
-          const offsetStr = `${offsetFrames * profile.den}/${profile.num}s`;
-          const startStr = `${startF * profile.den}/${profile.num}s`;
-          const durStr = `${durF * profile.den}/${profile.num}s`;
-          const xml = `            <asset-clip ref="r2" offset="${offsetStr}" name="${safeName}" start="${startStr}" duration="${durStr}" format="r1" audioRole="dialogue"/>`;
+          const xml = `            <asset-clip ref="r2" offset="${offsetFrames * profile.den}/${profile.num}s" name="${safeName}" start="${startF * profile.den}/${profile.num}s" duration="${durF * profile.den}/${profile.num}s" format="r1" audioRole="dialogue"/>`;
           offsetFrames += durF;
           return xml;
         }).join('\n');
-
-        const seqDurStr = `${offsetFrames * profile.den}/${profile.num}s`;
-        const totalDurStr = `${totalFrames * profile.den}/${profile.num}s`;
-
-        const fcpxml = `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE fcpxml>
-<fcpxml version="1.9">
-  <resources>
-    <format id="r1" name="FFVideoFormat1080p${profile.nominal}" frameDuration="${frameDur}" width="1920" height="1080"/>
-    <asset id="r2" name="${safeName}" start="0s" duration="${totalDurStr}" hasVideo="1" hasAudio="1" audioSources="1" audioChannels="${state.channels}" audioRate="${state.sampleRate}" format="r1">
-      <media-rep kind="original-media" src="${mediaUri}"/>
-    </asset>
-  </resources>
-  <library>
-    <event name="CutScript">
-      <project name="${base}_CutScript">
-        <sequence format="r1" duration="${seqDurStr}" tcStart="0s" tcFormat="${profile.dropFrame ? 'DF' : 'NDF'}">
-          <spine>
-${clipsXml}
-          </spine>
-        </sequence>
-      </project>
-    </event>
-  </library>
-</fcpxml>`;
-
-        const outName = `${baseNameNoExt(state.clipName)}${suffix}_cutscript.fcpxml`;
-        downloadTextFile(outName, fcpxml, 'application/xml');
-        showToast(`Export FCPXML v1.9 réussi : ${outName} (${segs.length} clips).`);
-      } else if (type === 'premiere') {
-        const totalFrames = Math.max(1, Math.round(state.duration * profile.exact));
-        const safeName = escapeXml(state.clipName);
-        const base = escapeXml(baseNameNoExt(state.clipName));
-        const mediaUri = escapeXml(buildMediaUri(state.clipName, true));
-        const ntscFlag = profile.ntsc ? 'TRUE' : 'FALSE';
-
-        let recFrame = 0;
-        const videoItems = [];
-        const audioItems = [];
-
-        segs.forEach((seg, idx) => {
-          const inF = Math.round(seg.start * profile.exact);
-          const outF = Math.max(inF + 1, Math.round(seg.end * profile.exact));
-          const durF = outF - inF;
-          const startF = recFrame;
-          const endF = recFrame + durF;
-          recFrame = endF;
-
-          const vId = `vclip-${idx + 1}`;
-          const aId = `aclip-${idx + 1}`;
-
-          videoItems.push(`          <clipitem id="${vId}">
-            <name>${safeName}</name>
-            <duration>${totalFrames}</duration>
-            <rate><timebase>${profile.timebase}</timebase><ntsc>${ntscFlag}</ntsc></rate>
-            <start>${startF}</start>
-            <end>${endF}</end>
-            <in>${inF}</in>
-            <out>${outF}</out>
-            <file id="file-1"/>
-            <link><linkclipref>${vId}</linkclipref><mediatype>video</mediatype><trackindex>1</trackindex><clipindex>${idx + 1}</clipindex></link>
-            <link><linkclipref>${aId}</linkclipref><mediatype>audio</mediatype><trackindex>1</trackindex><clipindex>${idx + 1}</clipindex></link>
-          </clipitem>`);
-
-          audioItems.push(`          <clipitem id="${aId}">
-            <name>${safeName}</name>
-            <duration>${totalFrames}</duration>
-            <rate><timebase>${profile.timebase}</timebase><ntsc>${ntscFlag}</ntsc></rate>
-            <start>${startF}</start>
-            <end>${endF}</end>
-            <in>${inF}</in>
-            <out>${outF}</out>
-            <file id="file-1"/>
-            <link><linkclipref>${vId}</linkclipref><mediatype>video</mediatype><trackindex>1</trackindex><clipindex>${idx + 1}</clipindex></link>
-            <link><linkclipref>${aId}</linkclipref><mediatype>audio</mediatype><trackindex>1</trackindex><clipindex>${idx + 1}</clipindex></link>
-          </clipitem>`);
-        });
-
-        const xmeml = `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE xmeml>
-<xmeml version="5">
-  <sequence>
-    <name>${base}_CutScript</name>
-    <duration>${recFrame}</duration>
-    <rate><timebase>${profile.timebase}</timebase><ntsc>${ntscFlag}</ntsc></rate>
-    <media>
-      <video>
-        <track>
-${videoItems.join('\n')}
-        </track>
-      </video>
-      <audio>
-        <track>
-${audioItems.join('\n')}
-        </track>
-      </audio>
-    </media>
-  </sequence>
-  <file id="file-1">
-    <name>${safeName}</name>
-    <pathurl>${mediaUri}</pathurl>
-    <rate><timebase>${profile.timebase}</timebase><ntsc>${ntscFlag}</ntsc></rate>
-    <duration>${totalFrames}</duration>
-  </file>
-</xmeml>`;
-
-        const outName = `${baseNameNoExt(state.clipName)}${suffix}_premiere.xml`;
-        downloadTextFile(outName, xmeml, 'application/xml');
-        showToast(`Export XMEML v5 réussi : ${outName} (${segs.length} clips liés V+A).`);
+        const fcpxml = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE fcpxml>\n<fcpxml version="1.9">\n  <resources>\n    <format id="r1" name="FFVideoFormat1080p${profile.nominal}" frameDuration="${frameDur}" width="1920" height="1080"/>\n    <asset id="r2" name="${safeName}" start="0s" duration="${totalFrames * profile.den}/${profile.num}s" hasVideo="1" hasAudio="1" audioSources="1" audioChannels="${item.channels}" audioRate="${item.sampleRate}" format="r1">\n      <media-rep kind="original-media" src="${mediaUri}"/>\n    </asset>\n  </resources>\n  <library>\n    <event name="CutScript">\n      <project name="${escapeXml(baseNameNoExt(item.clipName))}_CutScript">\n        <sequence format="r1" duration="${offsetFrames * profile.den}/${profile.num}s" tcStart="0s" tcFormat="${profile.dropFrame ? 'DF' : 'NDF'}">\n          <spine>\n${clipsXml}\n          </spine>\n        </sequence>\n      </project>\n    </event>\n  </library>\n</fcpxml>`;
+        return { filename: `${baseNameNoExt(item.clipName)}${suffix}_cutscript.fcpxml`, content: fcpxml, mime: 'application/xml' };
       }
+      const totalFrames = Math.max(1, Math.round(item.duration * profile.exact));
+      const safeName = escapeXml(item.clipName);
+      const mediaUri = escapeXml(buildMediaUri(item.clipName, true));
+      const ntscFlag = profile.ntsc ? 'TRUE' : 'FALSE';
+      let recFrame = 0;
+      const vItems = [], aItems = [];
+      segs.forEach((seg, idx) => {
+        const inF = Math.round(seg.start * profile.exact);
+        const outF = Math.max(inF + 1, Math.round(seg.end * profile.exact));
+        const durF = outF - inF;
+        const startF = recFrame, endF = recFrame + durF;
+        recFrame = endF;
+        const vId = `vclip-${idx + 1}`, aId = `aclip-${idx + 1}`;
+        const links = `<link><linkclipref>${vId}</linkclipref><mediatype>video</mediatype><trackindex>1</trackindex><clipindex>${idx + 1}</clipindex></link><link><linkclipref>${aId}</linkclipref><mediatype>audio</mediatype><trackindex>1</trackindex><clipindex>${idx + 1}</clipindex></link>`;
+        vItems.push(`          <clipitem id="${vId}"><name>${safeName}</name><duration>${totalFrames}</duration><rate><timebase>${profile.timebase}</timebase><ntsc>${ntscFlag}</ntsc></rate><start>${startF}</start><end>${endF}</end><in>${inF}</in><out>${outF}</out><file id="file-1"/>${links}</clipitem>`);
+        aItems.push(`          <clipitem id="${aId}"><name>${safeName}</name><duration>${totalFrames}</duration><rate><timebase>${profile.timebase}</timebase><ntsc>${ntscFlag}</ntsc></rate><start>${startF}</start><end>${endF}</end><in>${inF}</in><out>${outF}</out><file id="file-1"/>${links}</clipitem>`);
+      });
+      const xmeml = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="5">\n  <sequence>\n    <name>${escapeXml(baseNameNoExt(item.clipName))}_CutScript</name>\n    <duration>${recFrame}</duration>\n    <rate><timebase>${profile.timebase}</timebase><ntsc>${ntscFlag}</ntsc></rate>\n    <media><video><track>\n${vItems.join('\n')}\n    </track></video><audio><track>\n${aItems.join('\n')}\n    </track></audio></media>\n  </sequence>\n  <file id="file-1"><name>${safeName}</name><pathurl>${mediaUri}</pathurl><rate><timebase>${profile.timebase}</timebase><ntsc>${ntscFlag}</ntsc></rate><duration>${totalFrames}</duration></file>\n</xmeml>`;
+      return { filename: `${baseNameNoExt(item.clipName)}${suffix}_premiere.xml`, content: xmeml, mime: 'application/xml' };
+    }
+
+    function downloadBlob(filename, blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function executeExport(item, type, limitToFreeWindow) {
+      if (!item) return;
+      const res = buildExportContent(item, type, limitToFreeWindow);
+      if (!res) { showToast('Aucun segment actif exportable.', 'error'); return; }
+      downloadBlob(res.filename, new Blob([res.content], { type: res.mime }));
+      showToast(`Export réussi : ${res.filename}`);
+    }
+
+    function handleExportClick(type) {
+      const item = activeItem();
+      if (!item) return;
+      if (!state.isPro && item.duration > LICENSE_CONFIG.freeLimitSec) { openLicenseModal(type); return; }
+      executeExport(item, type, false);
     }
 
     el.btnExportEdl.addEventListener('click', () => handleExportClick('edl'));
     el.btnExportFcpxml.addEventListener('click', () => handleExportClick('fcpxml'));
     el.btnExportPremiere.addEventListener('click', () => handleExportClick('premiere'));
 
-    async function loadFile(file) {
-      if (!file) return;
-      stopPlayback(true);
+    function crc32(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        c ^= bytes[i];
+        for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xEDB88320 : 0);
+      }
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function buildZipBlob(entries) {
+      const enc = new TextEncoder();
+      const localParts = [], centralParts = [];
+      let offset = 0;
+      for (const e of entries) {
+        const nameBytes = enc.encode(e.filename);
+        const dataBytes = enc.encode(e.content);
+        const crc = crc32(dataBytes);
+        const lh = new DataView(new ArrayBuffer(30 + nameBytes.length));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint32(14, crc, true);
+        lh.setUint32(18, dataBytes.length, true); lh.setUint32(22, dataBytes.length, true);
+        lh.setUint16(26, nameBytes.length, true);
+        new Uint8Array(lh.buffer, 30).set(nameBytes);
+        localParts.push(new Uint8Array(lh.buffer), dataBytes);
+
+        const cd = new DataView(new ArrayBuffer(46 + nameBytes.length));
+        cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true);
+        cd.setUint32(16, crc, true); cd.setUint32(20, dataBytes.length, true); cd.setUint32(24, dataBytes.length, true);
+        cd.setUint16(28, nameBytes.length, true); cd.setUint32(42, offset, true);
+        new Uint8Array(cd.buffer, 46).set(nameBytes);
+        centralParts.push(new Uint8Array(cd.buffer));
+        offset += 30 + nameBytes.length + dataBytes.length;
+      }
+      const cdSize = centralParts.reduce((a, b) => a + b.length, 0);
+      const eocd = new DataView(new ArrayBuffer(22));
+      eocd.setUint32(0, 0x06054b50, true);
+      eocd.setUint16(8, entries.length, true); eocd.setUint16(10, entries.length, true);
+      eocd.setUint32(12, cdSize, true); eocd.setUint32(16, offset, true);
+      return new Blob([...localParts, ...centralParts, new Uint8Array(eocd.buffer)], { type: 'application/zip' });
+    }
+
+    function exportBatchZip() {
+      const fmt = el.batchFormatSelect.value;
+      const entries = state.batch.map(it => buildExportContent(it, fmt, false)).filter(Boolean);
+      if (entries.length === 0) { showToast('Aucun segment exportable dans le batch.', 'error'); return; }
+      downloadBlob(`cutscript_batch_${fmt}.zip`, buildZipBlob(entries));
+      showToast(`Export Batch .zip réussi : ${entries.length} timelines (${fmt}).`);
+    }
+
+    el.btnExportBatchZip.addEventListener('click', () => {
+      if (!state.isPro && state.batch.length > 0) { openLicenseModal('batch_zip'); return; }
+      exportBatchZip();
+    });
+
+    async function processSingleFile(file) {
       state.scanCancelled = false;
-      state.clipName = file.name;
-      state.audioBuffer = null;
-      state.useMediaElement = false;
-      state.activeMediaEl = null;
-
-      if (state.mediaUrl) URL.revokeObjectURL(state.mediaUrl);
-      state.mediaUrl = URL.createObjectURL(file);
-      state.isVideo = file.type.startsWith('video/');
-
+      const mediaUrl = URL.createObjectURL(file);
+      const isVideo = file.type.startsWith('video/');
       const sizeMb = file.size / (1024 * 1024);
       el.fileName.textContent = `Analyse de « ${file.name} » (${sizeMb.toFixed(1)} Mo)...`;
 
       if (file.name.toLowerCase().endsWith('.wav')) {
         const wavRes = await tryChunkedWavScan(file);
-        if (wavRes?.cancelled) {
-          el.fileName.textContent = 'Analyse annulée';
-          return;
-        }
-        if (wavRes) {
-          state.rmsDb = wavRes.rmsDb;
-          state.duration = wavRes.duration;
-          state.sampleRate = wavRes.sampleRate;
-          state.channels = wavRes.channels;
-          state.useMediaElement = true;
-          state.activeMediaEl = el.audioFallbackPlayer;
-          el.audioFallbackPlayer.src = state.mediaUrl;
-          el.videoCard.classList.add('hidden');
-          finishLoad(`${wavRes.sampleRate} Hz · ${wavRes.channels} ch · WAV 0-RAM`);
-          return;
+        if (wavRes && !wavRes.cancelled) {
+          return {
+            id: Date.now() + Math.random(), clipName: file.name, duration: wavRes.duration,
+            sampleRate: wavRes.sampleRate, channels: wavRes.channels, rmsDb: wavRes.rmsDb,
+            segments: [], silences: [], audioBuffer: null, mediaUrl, isVideo: false, useMediaElement: true,
+          };
         }
       }
 
-      const forceStream = el.toggleStreamMode.checked || sizeMb > 250;
-      if (forceStream) {
-        const mediaEl = state.isVideo ? el.videoPlayer : el.audioFallbackPlayer;
-        mediaEl.src = state.mediaUrl;
-        if (state.isVideo) el.videoCard.classList.remove('hidden');
-        else el.videoCard.classList.add('hidden');
-
-        await new Promise((res) => {
-          mediaEl.onloadedmetadata = res;
-          mediaEl.onerror = res;
-        });
-
-        if (!mediaEl.duration || !isFinite(mediaEl.duration)) {
-          showToast('Format média non lisible par ce navigateur.', 'error');
-          return;
-        }
-
-        el.fileMeta.textContent = `Mode 0-RAM activé · Scan streaming 16x en cours...`;
+      if (el.toggleStreamMode.checked || sizeMb > 250) {
+        const mediaEl = isVideo ? el.videoPlayer : el.audioFallbackPlayer;
+        mediaEl.src = mediaUrl;
+        await new Promise(res => { mediaEl.onloadedmetadata = res; mediaEl.onerror = res; });
+        if (!mediaEl.duration || !isFinite(mediaEl.duration)) return null;
         const streamRes = await runStreamingScan(mediaEl);
-        if (streamRes.cancelled) {
-          el.fileName.textContent = 'Scan annulé';
-          return;
-        }
-        if (streamRes.error) {
-          showToast('Erreur pendant le scan streaming. Essaie un autre navigateur ou format.', 'error');
-          return;
-        }
-        state.rmsDb = streamRes.rmsDb;
-        state.duration = streamRes.duration;
-        state.useMediaElement = true;
-        state.activeMediaEl = mediaEl;
-        finishLoad(`Streaming 0-RAM · ${formatTime(streamRes.duration)}`);
-        return;
+        if (streamRes.cancelled || streamRes.error) return null;
+        return {
+          id: Date.now() + Math.random(), clipName: file.name, duration: streamRes.duration,
+          sampleRate: 48000, channels: 2, rmsDb: streamRes.rmsDb,
+          segments: [], silences: [], audioBuffer: null, mediaUrl, isVideo, useMediaElement: true,
+        };
       }
 
-      el.fileMeta.textContent = `${sizeMb.toFixed(1)} Mo · Décodage WebAudio haute vitesse`;
       try {
         const ctx = ensureAudioContext();
-        const arrayBuf = await file.arrayBuffer();
-        const audioBuf = await ctx.decodeAudioData(arrayBuf);
-
-        if (state.isVideo) {
-          el.videoPlayer.src = state.mediaUrl;
-          el.videoCard.classList.remove('hidden');
-          state.useMediaElement = true;
-          state.activeMediaEl = el.videoPlayer;
-        } else {
-          el.videoPlayer.removeAttribute('src');
-          el.videoCard.classList.add('hidden');
-          state.useMediaElement = false;
-        }
-
-        state.audioBuffer = audioBuf;
-        state.duration = audioBuf.duration;
-        state.sampleRate = audioBuf.sampleRate;
-        state.channels = audioBuf.numberOfChannels;
-        computeRmsBins(audioBuf);
-        finishLoad(`${audioBuf.sampleRate} Hz · ${audioBuf.numberOfChannels} canal(aux) · ${formatTime(audioBuf.duration)}`);
-      } catch (err) {
-        el.fileName.textContent = 'Erreur de décodage du fichier';
-        el.fileMeta.textContent = 'Essaie de cocher « Mode 0-RAM » pour analyser en streaming.';
-        showToast('Impossible de décoder la piste audio en RAM. Active « Mode 0-RAM » et réessaie.', 'error');
+        const audioBuf = await ctx.decodeAudioData(await file.arrayBuffer());
+        return {
+          id: Date.now() + Math.random(), clipName: file.name, duration: audioBuf.duration,
+          sampleRate: audioBuf.sampleRate, channels: audioBuf.numberOfChannels, rmsDb: computeRmsBins(audioBuf),
+          segments: [], silences: [], audioBuffer: audioBuf, mediaUrl, isVideo, useMediaElement: isVideo,
+        };
+      } catch (_) {
+        showToast(`Impossible de décoder « ${file.name} » en RAM. Coche « Forcer Mode 0-RAM ».`, 'error');
+        return null;
       }
     }
 
-    function finishLoad(metaText) {
-      state.currentTime = 0;
-      detectSegments();
-      el.btnPlay.disabled = false;
-      el.btnStop.disabled = false;
-      el.fileName.textContent = state.clipName;
-      el.fileMeta.textContent = metaText;
-      showToast(`Média prêt : ${state.segments.length} segments détectés.`);
+    async function loadFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (files.length === 0) return;
+      stopPlayback(true);
+      let lastAddedId = null;
+      for (const f of files) {
+        const item = await processSingleFile(f);
+        if (item) {
+          computeSegmentsForItem(item);
+          state.batch.push(item);
+          lastAddedId = item.id;
+        }
+      }
+      if (lastAddedId) {
+        selectBatchItem(lastAddedId);
+        showToast(`${files.length} média(s) analysé(s) · ${state.batch.length} rush(s) dans le batch.`);
+      }
     }
 
-    el.fileInput.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]);
-    });
-
-    ['dragenter', 'dragover'].forEach(evt => {
-      el.dropZone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        el.dropZone.classList.add('border-emerald-400', 'bg-emerald-500/5');
-      });
-    });
-    ['dragleave', 'drop'].forEach(evt => {
-      el.dropZone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        el.dropZone.classList.remove('border-emerald-400', 'bg-emerald-500/5');
-      });
-    });
-    el.dropZone.addEventListener('drop', (e) => {
-      const file = e.dataTransfer?.files?.[0];
-      if (file) loadFile(file);
-    });
+    el.fileInput.addEventListener('change', e => loadFiles(e.target.files));
+    ['dragenter', 'dragover'].forEach(evt => el.dropZone.addEventListener(evt, e => { e.preventDefault(); el.dropZone.classList.add('dragover'); }));
+    ['dragleave', 'drop'].forEach(evt => el.dropZone.addEventListener(evt, e => { e.preventDefault(); el.dropZone.classList.remove('dragover'); }));
+    el.dropZone.addEventListener('drop', e => loadFiles(e.dataTransfer?.files));
 
     el.btnDemo.addEventListener('click', () => {
       stopPlayback(true);
       const ctx = ensureAudioContext();
-      const sr = ctx.sampleRate;
-      const dur = 16.0;
+      const sr = ctx.sampleRate, dur = 16.0;
       const buf = ctx.createBuffer(1, Math.floor(sr * dur), sr);
       const data = buf.getChannelData(0);
-
-      const bursts = [
-        [0.4, 2.3, 145],
-        [3.6, 5.8, 160],
-        [6.05, 7.1, 150],
-        [8.9, 11.4, 138],
-        [12.7, 15.1, 155],
-      ];
-
+      const bursts = [[0.4, 2.3, 145], [3.6, 5.8, 160], [6.05, 7.1, 150], [8.9, 11.4, 138], [12.7, 15.1, 155]];
       for (let i = 0; i < data.length; i++) {
         const t = i / sr;
-        let sample = (Math.random() * 2 - 1) * 0.002;
+        let sVal = (Math.random() * 2 - 1) * 0.002;
         for (const [s, e, f] of bursts) {
           if (t >= s && t <= e) {
-            const localT = t - s;
-            const len = e - s;
-            const env = Math.min(1, localT / 0.04) * Math.min(1, (len - localT) / 0.05);
-            const mod = 0.55 + 0.45 * Math.sin(2 * Math.PI * 4.5 * localT);
-            const tone =
-              0.5 * Math.sin(2 * Math.PI * f * t) +
-              0.3 * Math.sin(2 * Math.PI * (f * 2.02) * t) +
-              0.2 * Math.sin(2 * Math.PI * (f * 3.1) * t);
-            sample += tone * env * mod * 0.38;
+            const env = Math.min(1, (t - s) / 0.04) * Math.min(1, (e - t) / 0.05);
+            const mod = 0.55 + 0.45 * Math.sin(2 * Math.PI * 4.5 * (t - s));
+            sVal += (0.5 * Math.sin(2 * Math.PI * f * t) + 0.3 * Math.sin(2 * Math.PI * f * 2.02 * t)) * env * mod * 0.38;
           }
         }
-        data[i] = sample;
+        data[i] = sVal;
       }
-
-      state.isVideo = false;
-      state.useMediaElement = false;
-      state.activeMediaEl = null;
-      state.clipName = 'demo_podcast_16s.wav';
-      state.sampleRate = sr;
-      state.channels = 1;
-      el.videoCard.classList.add('hidden');
-      state.audioBuffer = buf;
-      state.duration = dur;
-      computeRmsBins(buf);
-      finishLoad(`${sr} Hz · Mono · 5 phrases avec silences variés`);
+      const item = {
+        id: Date.now() + Math.random(), clipName: `demo_cours_obs_${state.batch.length + 1}.wav`,
+        duration: dur, sampleRate: sr, channels: 1, rmsDb: computeRmsBins(buf),
+        segments: [], silences: [], audioBuffer: buf, mediaUrl: null, isVideo: false, useMediaElement: false,
+      };
+      computeSegmentsForItem(item);
+      state.batch.push(item);
+      selectBatchItem(item.id);
+      showToast('Rush de démo ajouté au Batch !');
     });
 
     window.addEventListener('resize', drawWaveform);
