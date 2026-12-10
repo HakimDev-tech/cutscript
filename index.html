@@ -170,7 +170,8 @@
     .scroll-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
     .seg-row, .batch-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 7px 10px; border-radius: 8px; background: #0b0f17; border: 1px solid var(--border); font-size: 12px;
+      padding: 7px 10px; border-radius: 8px; background: #0b0f17; border: 1px solid var(--border);
+      font-size: 12px;
     }
     .batch-row.active { border-color: var(--emerald); background: rgba(16,185,129,0.08); }
     .seg-row.dim { opacity: 0.45; }
@@ -208,22 +209,23 @@
             <h1>CutScript</h1>
             <span id="planBadge" class="badge">Gratuit (&le; 5 min)</span>
           </div>
-          <p class="brand-sub">Pour formateurs OBS, podcasteurs &amp; créateurs DaVinci / CapCut</p>
+          <p class="brand-sub" data-i18n="brandSub">For OBS educators, podcasters &amp; DaVinci / CapCut creators</p>
         </div>
       </div>
 
       <div class="actions">
+        <button id="btnLangToggle" type="button" class="btn mono" title="Switch language (EN / FR)">EN / FR</button>
         <button id="btnUpgrade" type="button" class="btn btn-amber">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
           <span id="btnUpgradeLabel">Passer Pro (39 €)</span>
         </button>
         <button id="btnDemo" type="button" class="btn">
           <svg class="ico" style="color:#10b981" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
-          <span>Audio de démo</span>
+          <span data-i18n="btnDemo">Demo Audio</span>
         </button>
         <label for="fileInput" class="btn btn-primary" style="cursor:pointer">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span>Importer rushs (Batch)</span>
+          <span data-i18n="btnImport">Import Clips (Batch)</span>
         </label>
         <input id="fileInput" type="file" accept="audio/*,video/*" multiple class="hidden" />
       </div>
@@ -233,11 +235,11 @@
   <main class="container">
     <section id="heroBanner" class="hero">
       <div>
-        <h2>Coupez 10 rushs OBS ou caméra d'un coup — sans compte, sans upload, sans abonnement.</h2>
-        <p>Conçu pour DaVinci Resolve gratuit, Premiere &amp; CapCut. Double-seuil intelligent anti-coupure de fin de mot + export Batch .zip.</p>
+        <h2 data-i18n="heroTitle">Cut 10 OBS or camera takes at once — no account, no upload, no subscription.</h2>
+        <p data-i18n="heroSub">Built for free DaVinci Resolve, Premiere &amp; CapCut. Dual-threshold hysteresis protects soft word endings + Batch .zip export.</p>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
-        <button id="btnOpenPricingFromHero" type="button" class="btn btn-white">Licence Pro 39 €</button>
+        <button id="btnOpenPricingFromHero" type="button" class="btn btn-white" data-i18n="heroCta">Pro License $39</button>
         <button id="btnDismissHero" type="button" class="btn" title="Masquer" style="padding:6px">✕</button>
       </div>
     </section>
@@ -254,20 +256,20 @@
             <svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>
           </div>
           <div>
-            <p id="fileName" style="margin:0;font-size:14px;font-weight:600;color:#fff">Glisse 1 ou plusieurs rushs (MP4, MOV, MKV, WAV, MP3) ici</p>
-            <p id="fileMeta" style="margin:3px 0 0;font-size:12px;color:var(--muted)">Chargement instantané · Mode 0-RAM automatique &gt; 250 Mo · Export Batch .zip</p>
+            <p id="fileName" style="margin:0;font-size:14px;font-weight:600;color:#fff" data-i18n="dropTitle">Drop 1 or more clips (MP4, MOV, MKV, WAV, MP3) here</p>
+            <p id="fileMeta" style="margin:3px 0 0;font-size:12px;color:var(--muted)" data-i18n="dropSub">Instant load · Auto 0-RAM streaming &gt; 250 MB · Batch .zip export</p>
           </div>
         </div>
         <label style="display:inline-flex;align-items:center;gap:8px;font-size:11px;font-family:var(--mono);color:#cbd5e1;background:#0b0f17;padding:6px 10px;border-radius:8px;border:1px solid var(--border);cursor:pointer">
           <input id="toggleStreamMode" type="checkbox" style="accent-color:#10b981" />
-          <span>Forcer Mode 0-RAM</span>
+          <span data-i18n="forceStream">Force 0-RAM Mode</span>
         </label>
       </div>
 
       <div id="scanProgressWrap" class="progress-wrap hidden">
         <div style="display:flex;justify-content:space-between;font-size:12px">
           <span id="scanProgressLabel" style="color:var(--emerald);font-weight:500">Analyse en cours...</span>
-          <button id="btnCancelScan" type="button" style="background:none;border:none;color:var(--rose);font-size:12px;font-weight:600">Annuler</button>
+          <button id="btnCancelScan" type="button" style="background:none;border:none;color:var(--rose);font-size:12px;font-weight:600" data-i18n="cancel">Cancel</button>
         </div>
         <div class="progress-track"><div id="scanProgressBar" class="progress-fill"></div></div>
       </div>
@@ -275,19 +277,19 @@
 
     <section class="kpi-grid">
       <div class="card">
-        <p class="kpi-label">Durée originale</p>
+        <p class="kpi-label" data-i18n="kpiOriginal">Original Duration</p>
         <p id="statOriginal" class="kpi-val">00:00.0</p>
       </div>
       <div class="card">
-        <p class="kpi-label">Durée après coupe</p>
+        <p class="kpi-label" data-i18n="kpiCut">Trimmed Duration</p>
         <p id="statCut" class="kpi-val" style="color:var(--emerald)">00:00.0</p>
       </div>
       <div class="card">
-        <p class="kpi-label">Temps économisé</p>
+        <p class="kpi-label" data-i18n="kpiSaved">Time Saved</p>
         <p id="statSaved" class="kpi-val" style="color:var(--cyan)">0.0s (0 %)</p>
       </div>
       <div class="card">
-        <p class="kpi-label">Segments actifs</p>
+        <p class="kpi-label" data-i18n="kpiSegments">Active Segments</p>
         <p id="statSegments" class="kpi-val">0</p>
       </div>
     </section>
@@ -297,9 +299,9 @@
         <div class="card">
           <div class="wave-header">
             <div class="legend">
-              <strong style="color:#fff">Timeline Audio</strong>
-              <span><span class="dot-kept"></span> Gardé</span>
-              <span><span class="dot-cut"></span> Coupé</span>
+              <strong style="color:#fff" data-i18n="waveTitle">Audio Timeline</strong>
+              <span><span class="dot-kept"></span> <span data-i18n="legendKept">Kept</span></span>
+              <span><span class="dot-cut"></span> <span data-i18n="legendCut">Cut</span></span>
             </div>
             <div style="display:flex;align-items:center;gap:6px">
               <span style="font-size:11px;color:var(--muted)">Zoom :</span>
@@ -320,11 +322,11 @@
               </button>
               <button id="btnStop" type="button" disabled class="btn" title="Revenir au début">↺</button>
               <span id="timeDisplay" class="time-pill">00:00.0 / 00:00.0</span>
-              <span style="font-size:11px;color:var(--dim)">Espace : Lire/Pause · ←/→ : ±1s</span>
+              <span style="font-size:11px;color:var(--dim)" data-i18n="shortcuts">Space: Play/Pause · ←/→: ±1s</span>
             </div>
             <label style="display:inline-flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;background:#0b0f17;padding:6px 10px;border-radius:8px;border:1px solid var(--border)">
               <input id="toggleAutoSkip" type="checkbox" checked style="accent-color:#10b981" />
-              <span>Sauter les silences</span>
+              <span data-i18n="autoSkip">Auto-Skip Silences</span>
             </label>
           </div>
         </div>
@@ -333,7 +335,7 @@
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
             <div>
               <h2 style="margin:0;font-size:14px;color:#fff">File Batch (<span id="batchCount">0</span> rushs · <span id="batchTotalSaved" style="color:var(--cyan)">0s économisés</span>)</h2>
-              <p style="margin:2px 0 0;font-size:11px;color:var(--muted)">Clique sur un rush pour inspecter sa timeline, ou exporte tout le dossier en .zip.</p>
+              <p style="margin:2px 0 0;font-size:11px;color:var(--muted)" data-i18n="batchSub">Click any clip to inspect its timeline, or export the entire queue as .zip.</p>
             </div>
             <div style="display:flex;align-items:center;gap:8px">
               <select id="batchFormatSelect" class="input-box mono" style="padding:5px 8px;font-size:11px">
@@ -341,7 +343,7 @@
                 <option value="premiere">Format .xml (Premiere/CapCut)</option>
                 <option value="edl">Format .edl (Universel)</option>
               </select>
-              <button id="btnExportBatchZip" type="button" disabled class="btn btn-primary" style="font-size:11px;padding:6px 10px">Tout exporter (.zip)</button>
+              <button id="btnExportBatchZip" type="button" disabled class="btn btn-primary" style="font-size:11px;padding:6px 10px" data-i18n="exportBatchZip">Export All (.zip)</button>
             </div>
           </div>
           <div id="batchList" class="scroll-list"></div>
@@ -350,11 +352,11 @@
         <div class="card" style="display:flex;flex-direction:column;gap:12px">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
             <div>
-              <h2 style="margin:0;font-size:14px;color:#fff">Export Studio NLE (Rush actif)</h2>
-              <p style="margin:2px 0 0;font-size:12px;color:var(--muted)">Timebases NTSC/PAL exactes · Gratuit &le; 5 min</p>
+              <h2 style="margin:0;font-size:14px;color:#fff" data-i18n="exportTitle">NLE Studio Export (Active Clip)</h2>
+              <p style="margin:2px 0 0;font-size:12px;color:var(--muted)" data-i18n="exportSub">Exact NTSC/PAL timebases · Free &le; 5 min</p>
             </div>
             <div style="display:flex;align-items:center;gap:8px">
-              <label for="fpsSelect" style="font-size:12px;color:var(--muted)">Cadence :</label>
+              <label for="fpsSelect" style="font-size:12px;color:var(--muted)" data-i18n="fpsLabel">Frame Rate:</label>
               <select id="fpsSelect" class="input-box mono">
                 <option value="23.976">23.976 fps</option>
                 <option value="24">24 fps</option>
@@ -370,7 +372,7 @@
           </div>
 
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#0b0f17;padding:8px 10px;border-radius:8px;border:1px solid var(--border)">
-            <label for="sourceDirInput" style="font-size:11px;color:#cbd5e1;font-weight:500">Dossier source (relink auto) :</label>
+            <label for="sourceDirInput" style="font-size:11px;color:#cbd5e1;font-weight:500" data-i18n="sourceDirLabel">Source Folder (auto-relink):</label>
             <input id="sourceDirInput" type="text" placeholder="Ex: /Users/hakim/Videos/ ou D:\Cours_OBS\" class="input-box mono" style="flex:1;min-width:180px" />
           </div>
 
@@ -388,11 +390,20 @@
               <span>↓</span>
             </button>
           </div>
+
+          <details id="importGuide" style="background:#0b0f17;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px">
+            <summary style="cursor:pointer;font-weight:600;color:#cbd5e1;user-select:none" data-i18n="guideSummary">How to import into DaVinci Resolve / CapCut / Premiere (3 steps)</summary>
+            <ol style="margin:8px 0 0;padding-left:18px;color:var(--muted);line-height:1.55">
+              <li data-i18n="guideStep1"><strong>Export:</strong> Download <code>.fcpxml</code> (DaVinci Resolve / Final Cut) or <code>.xml</code> (Premiere / CapCut Desktop).</li>
+              <li data-i18n="guideStep2"><strong>Import Timeline:</strong> In DaVinci Resolve: <code>File → Import → Timeline...</code> (or <code>File → Import...</code> in Premiere / CapCut).</li>
+              <li data-i18n="guideStep3"><strong>Relink Media:</strong> If your Source Folder wasn't set, simply point your editor to your original video folder once.</li>
+            </ol>
+          </details>
         </div>
 
         <div id="videoCard" class="card hidden">
           <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px">
-            <span style="color:#cbd5e1;font-weight:500">Aperçu vidéo synchronisé</span>
+            <span style="color:#cbd5e1;font-weight:500" data-i18n="videoPreview">Synced Video Preview</span>
             <span class="mono" style="color:var(--emerald);font-size:11px">Auto-Skip actif</span>
           </div>
           <video id="videoPlayer" style="width:100%;max-height:256px;border-radius:8px;background:#000" playsinline></video>
@@ -403,22 +414,22 @@
       <div class="col-stack">
         <div class="card" style="display:flex;flex-direction:column;gap:12px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <h2 style="margin:0;font-size:14px;color:#fff">Réglages Studio</h2>
+            <h2 style="margin:0;font-size:14px;color:#fff" data-i18n="studioSettings">Studio Settings</h2>
             <div style="display:flex;align-items:center;gap:8px">
-              <button id="btnAutoCalibrate" type="button" disabled class="btn btn-cyan">Auto-calibrer</button>
-              <button id="btnResetParams" type="button" style="background:none;border:none;color:var(--muted);font-size:11px">Réinitialiser</button>
+              <button id="btnAutoCalibrate" type="button" disabled class="btn btn-cyan" data-i18n="autoCalibrate">Auto-Calibrate</button>
+              <button id="btnResetParams" type="button" style="background:none;border:none;color:var(--muted);font-size:11px" data-i18n="reset">Reset</button>
             </div>
           </div>
 
           <div class="preset-grid">
-            <button type="button" data-preset="course" class="preset-btn">OBS / Cours</button>
+            <button type="button" data-preset="course" class="preset-btn" data-i18n="presetCourse">OBS / Course</button>
             <button type="button" data-preset="youtube" class="preset-btn">YouTube</button>
             <button type="button" data-preset="podcast" class="preset-btn">Podcast</button>
           </div>
 
           <div>
             <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
-              <label for="paramThreshold">Seuil d'attaque (hystérésis -4 dB)</label>
+              <label for="paramThreshold" data-i18n="lblThreshold">Attack Threshold (-4 dB hysteresis)</label>
               <span id="valThreshold" class="mono" style="color:var(--emerald)">-34 dB</span>
             </div>
             <input id="paramThreshold" type="range" min="-60" max="-10" step="1" value="-34" />
@@ -426,7 +437,7 @@
 
           <div>
             <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
-              <label for="paramMinSilence">Durée min. du silence</label>
+              <label for="paramMinSilence" data-i18n="lblMinSilence">Min Silence Duration</label>
               <span id="valMinSilence" class="mono" style="color:var(--emerald)">400 ms</span>
             </div>
             <input id="paramMinSilence" type="range" min="150" max="2000" step="50" value="400" />
@@ -434,7 +445,7 @@
 
           <div>
             <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
-              <label for="paramPadding">Marge de respiration</label>
+              <label for="paramPadding" data-i18n="lblPadding">Breathing Padding</label>
               <span id="valPadding" class="mono" style="color:var(--emerald)">120 ms</span>
             </div>
             <input id="paramPadding" type="range" min="0" max="400" step="20" value="120" />
@@ -442,7 +453,7 @@
 
           <div>
             <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
-              <label for="paramMinSpeech">Filtre anti-clic (clavier/souris)</label>
+              <label for="paramMinSpeech" data-i18n="lblMinSpeech">Anti-Click Filter (keyboard/mouse)</label>
               <span id="valMinSpeech" class="mono" style="color:var(--emerald)">120 ms</span>
             </div>
             <input id="paramMinSpeech" type="range" min="0" max="400" step="20" value="120" />
@@ -451,7 +462,7 @@
 
         <div class="card" style="display:flex;flex-direction:column;gap:10px;flex:1">
           <div style="display:flex;align-items:center;justify-content:space-between">
-            <h2 style="margin:0;font-size:14px;color:#fff">Segments conservés</h2>
+            <h2 style="margin:0;font-size:14px;color:#fff" data-i18n="keptSegments">Kept Segments</h2>
             <span id="segmentsBadge" class="mono" style="font-size:11px;color:var(--muted)">0 coupes</span>
           </div>
           <div id="segmentsList" class="scroll-list">
@@ -466,28 +477,28 @@
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:flex-start">
         <div>
-          <h3 style="margin:0;font-size:16px;color:#fff">CutScript Pro — Licence à vie</h3>
-          <p style="margin:3px 0 0;font-size:12px;color:var(--muted)">39 € une seule fois · Export Batch .zip &amp; rushs illimités</p>
+          <h3 style="margin:0;font-size:16px;color:#fff" data-i18n="modalTitle">CutScript Pro — Lifetime License</h3>
+          <p style="margin:3px 0 0;font-size:12px;color:var(--muted)" data-i18n="modalSub">$39 one-time · Batch .zip export &amp; unlimited length</p>
         </div>
         <button id="btnCloseLicenseModal" type="button" style="background:none;border:none;color:var(--muted);font-size:16px">✕</button>
       </div>
 
       <div id="paywallContextMsg" class="hidden" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:10px;font-size:12px;color:#fde68a">
-        L'export Batch .zip et les médias de plus de 5 min nécessitent la licence Pro.
+        <span data-i18n="paywallMsg">Batch .zip export and clips longer than 5 min require a Pro license.</span>
       </div>
 
       <a id="btnBuyPro" href="https://gumroad.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="justify-content:center;padding:10px">
-        Obtenir ma clé Pro (39 € à vie)
+        <span data-i18n="buyPro">Get Pro Key ($39 lifetime)</span>
       </a>
       <button id="btnExport5MinPreview" type="button" class="btn hidden" style="justify-content:center">
-        Exporter l'aperçu gratuit (5 premières min.)
+        <span data-i18n="exportPreview">Export Free Preview (first 5 min)</span>
       </button>
 
       <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px">
-        <label for="licenseKeyInput" style="font-size:12px;color:#cbd5e1">Activer une clé existante :</label>
+        <label for="licenseKeyInput" style="font-size:12px;color:#cbd5e1" data-i18n="activateLabel">Activate existing license key:</label>
         <div style="display:flex;gap:8px">
           <input id="licenseKeyInput" type="text" placeholder="CUTSCRIPT-PRO-TEST" class="input-box mono" style="flex:1" />
-          <button id="btnActivateLicense" type="button" class="btn">Activer</button>
+          <button id="btnActivateLicense" type="button" class="btn" data-i18n="activateBtn">Activate</button>
         </div>
         <p id="licenseFeedback" style="margin:0;font-size:11px;color:var(--dim)">Clé démo : <span class="mono" style="color:#cbd5e1">CUTSCRIPT-PRO-TEST</span></p>
       </div>
@@ -542,7 +553,141 @@
       scanCancelled: false,
       isPro: false,
       pendingExportType: null,
+      lang: 'en',
     };
+
+    const I18N = {
+      en: {
+        brandSub: 'For OBS educators, podcasters & DaVinci / CapCut creators',
+        btnDemo: 'Demo Audio',
+        btnImport: 'Import Clips (Batch)',
+        heroTitle: 'Cut 10 OBS or camera takes at once — no account, no upload, no subscription.',
+        heroSub: 'Built for free DaVinci Resolve, Premiere & CapCut. Dual-threshold hysteresis protects soft word endings + Batch .zip export.',
+        heroCta: 'Pro License $39',
+        dropTitle: 'Drop 1 or more clips (MP4, MOV, MKV, WAV, MP3) here',
+        dropSub: 'Instant load · Auto 0-RAM streaming > 250 MB · Batch .zip export',
+        forceStream: 'Force 0-RAM Mode',
+        cancel: 'Cancel',
+        kpiOriginal: 'Original Duration',
+        kpiCut: 'Trimmed Duration',
+        kpiSaved: 'Time Saved',
+        kpiSegments: 'Active Segments',
+        waveTitle: 'Audio Timeline',
+        legendKept: 'Kept',
+        legendCut: 'Cut',
+        shortcuts: 'Space: Play/Pause · ←/→: ±1s',
+        autoSkip: 'Auto-Skip Silences',
+        batchSub: 'Click any clip to inspect its timeline, or export the entire queue as .zip.',
+        exportBatchZip: 'Export All (.zip)',
+        exportTitle: 'NLE Studio Export (Active Clip)',
+        exportSub: 'Exact NTSC/PAL timebases · Free ≤ 5 min',
+        fpsLabel: 'Frame Rate:',
+        sourceDirLabel: 'Source Folder (auto-relink):',
+        videoPreview: 'Synced Video Preview',
+        studioSettings: 'Studio Settings',
+        autoCalibrate: 'Auto-Calibrate',
+        reset: 'Reset',
+        presetCourse: 'OBS / Course',
+        lblThreshold: 'Attack Threshold (-4 dB hysteresis)',
+        lblMinSilence: 'Min Silence Duration',
+        lblPadding: 'Breathing Padding',
+        lblMinSpeech: 'Anti-Click Filter (keyboard/mouse)',
+        keptSegments: 'Kept Segments',
+        modalTitle: 'CutScript Pro — Lifetime License',
+        modalSub: '$39 one-time · Batch .zip export & unlimited length',
+        paywallMsg: 'Batch .zip export and clips longer than 5 min require a Pro license.',
+        buyPro: 'Get Pro Key ($39 lifetime)',
+        exportPreview: 'Export Free Preview (first 5 min)',
+        activateLabel: 'Activate existing license key:',
+        activateBtn: 'Activate',
+        guideSummary: 'How to import into DaVinci Resolve / CapCut / Premiere (3 steps)',
+        guideStep1: '<strong>Export:</strong> Download <code>.fcpxml</code> (DaVinci Resolve / Final Cut) or <code>.xml</code> (Premiere / CapCut Desktop).',
+        guideStep2: '<strong>Import Timeline:</strong> In DaVinci Resolve: <code>File → Import → Timeline...</code> (or <code>File → Import...</code> in Premiere / CapCut).',
+        guideStep3: '<strong>Relink Media:</strong> If your Source Folder wasn’t set, simply point your editor to your original video folder once.',
+        planFree: 'Free (≤ 5 min)',
+        planPro: 'PRO · Unlimited',
+        upgradeFree: 'Go Pro ($39)',
+        upgradePro: 'Pro License Active',
+        play: '▶ Play',
+        pause: '⏸ Pause',
+        waveEmpty: 'Import media files or click "Demo Audio"',
+        noSegs: 'No speech segments detected.',
+        batchHeader: (n, s) => `Batch Queue (${n} clips · <span style="color:var(--cyan)">${s}s saved</span>)`,
+        toastDemo: 'Demo take added to Batch!',
+        toastBatchLoaded: (n, total) => `${n} file(s) analyzed · ${total} clip(s) in batch.`,
+        toastExportOk: (f) => `Exported: ${f}`,
+        toastBatchZipOk: (n, fmt) => `Batch .zip exported: ${n} timelines (${fmt}).`,
+        toastProOk: 'CutScript Pro activated! Batch .zip & unlimited length unlocked.',
+      },
+      fr: {
+        brandSub: 'Pour formateurs OBS, podcasteurs & créateurs DaVinci / CapCut',
+        btnDemo: 'Audio de démo',
+        btnImport: 'Importer rushs (Batch)',
+        heroTitle: 'Coupez 10 rushs OBS ou caméra d’un coup — sans compte, sans upload, sans abonnement.',
+        heroSub: 'Conçu pour DaVinci Resolve gratuit, Premiere & CapCut. Double-seuil intelligent anti-coupure de fin de mot + export Batch .zip.',
+        heroCta: 'Licence Pro 39 €',
+        dropTitle: 'Glisse 1 ou plusieurs rushs (MP4, MOV, MKV, WAV, MP3) ici',
+        dropSub: 'Chargement instantané · Mode 0-RAM automatique > 250 Mo · Export Batch .zip',
+        forceStream: 'Forcer Mode 0-RAM',
+        cancel: 'Annuler',
+        kpiOriginal: 'Durée originale',
+        kpiCut: 'Durée après coupe',
+        kpiSaved: 'Temps économisé',
+        kpiSegments: 'Segments actifs',
+        waveTitle: 'Timeline Audio',
+        legendKept: 'Gardé',
+        legendCut: 'Coupé',
+        shortcuts: 'Espace : Lire/Pause · ←/→ : ±1s',
+        autoSkip: 'Sauter les silences',
+        batchSub: 'Clique sur un rush pour inspecter sa timeline, ou exporte tout le dossier en .zip.',
+        exportBatchZip: 'Tout exporter (.zip)',
+        exportTitle: 'Export Studio NLE (Rush actif)',
+        exportSub: 'Timebases NTSC/PAL exactes · Gratuit ≤ 5 min',
+        fpsLabel: 'Cadence :',
+        sourceDirLabel: 'Dossier source (relink auto) :',
+        videoPreview: 'Aperçu vidéo synchronisé',
+        studioSettings: 'Réglages Studio',
+        autoCalibrate: 'Auto-calibrer',
+        reset: 'Réinitialiser',
+        presetCourse: 'OBS / Cours',
+        lblThreshold: 'Seuil d’attaque (hystérésis -4 dB)',
+        lblMinSilence: 'Durée min. du silence',
+        lblPadding: 'Marge de respiration',
+        lblMinSpeech: 'Filtre anti-clic (clavier/souris)',
+        keptSegments: 'Segments conservés',
+        modalTitle: 'CutScript Pro — Licence à vie',
+        modalSub: '39 € une seule fois · Export Batch .zip & rushs illimités',
+        paywallMsg: 'L’export Batch .zip et les médias de plus de 5 min nécessitent la licence Pro.',
+        buyPro: 'Obtenir ma clé Pro (39 € à vie)',
+        exportPreview: 'Exporter l’aperçu gratuit (5 premières min.)',
+        activateLabel: 'Activer une clé existante :',
+        activateBtn: 'Activer',
+        guideSummary: 'Comment importer dans DaVinci Resolve / CapCut / Premiere (3 étapes)',
+        guideStep1: '<strong>Exporter :</strong> Télécharge <code>.fcpxml</code> (DaVinci Resolve / Final Cut) ou <code>.xml</code> (Premiere / CapCut Desktop).',
+        guideStep2: '<strong>Importer la timeline :</strong> Dans DaVinci Resolve : <code>File → Import → Timeline...</code> (ou <code>File → Import...</code> dans Premiere / CapCut).',
+        guideStep3: '<strong>Relier le média :</strong> Si le dossier source n’était pas rempli, indique simplement le dossier de tes vidéos une seule fois.',
+        planFree: 'Gratuit (≤ 5 min)',
+        planPro: 'PRO · Illimité',
+        upgradeFree: 'Passer Pro (39 €)',
+        upgradePro: 'Licence Pro active',
+        play: '▶ Lire',
+        pause: '⏸ Pause',
+        waveEmpty: 'Importe un ou plusieurs médias ou clique sur "Audio de démo"',
+        noSegs: 'Aucun segment détecté.',
+        batchHeader: (n, s) => `File Batch (${n} rushs · <span style="color:var(--cyan)">${s}s économisés</span>)`,
+        toastDemo: 'Rush de démo ajouté au Batch !',
+        toastBatchLoaded: (n, total) => `${n} média(s) analysé(s) · ${total} rush(s) dans le batch.`,
+        toastExportOk: (f) => `Export réussi : ${f}`,
+        toastBatchZipOk: (n, fmt) => `Export Batch .zip réussi : ${n} timelines (${fmt}).`,
+        toastProOk: 'Licence CutScript Pro activée ! Export Batch & illimité débloqués.',
+      }
+    };
+
+    function t(key, ...args) {
+      const dict = I18N[state.lang] || I18N.en;
+      const val = dict[key];
+      return typeof val === 'function' ? val(...args) : (val || key);
+    }
 
     const el = {
       fileInput: document.getElementById('fileInput'),
@@ -609,6 +754,7 @@
       licenseKeyInput: document.getElementById('licenseKeyInput'),
       btnActivateLicense: document.getElementById('btnActivateLicense'),
       licenseFeedback: document.getElementById('licenseFeedback'),
+      btnLangToggle: document.getElementById('btnLangToggle'),
     };
 
     el.btnBuyPro.href = LICENSE_CONFIG.checkoutUrl;
@@ -619,14 +765,33 @@
 
     function updatePlanUI() {
       if (state.isPro) {
-        el.planBadge.textContent = 'PRO · Illimité';
+        el.planBadge.textContent = t('planPro');
         el.planBadge.className = 'badge badge-pro';
-        el.btnUpgradeLabel.textContent = 'Licence Pro active';
+        el.btnUpgradeLabel.textContent = t('upgradePro');
       } else {
-        el.planBadge.textContent = 'Gratuit (≤ 5 min)';
+        el.planBadge.textContent = t('planFree');
         el.planBadge.className = 'badge';
-        el.btnUpgradeLabel.textContent = 'Passer Pro (39 €)';
+        el.btnUpgradeLabel.textContent = t('upgradeFree');
       }
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang === 'fr' ? 'fr' : 'en';
+      document.documentElement.lang = state.lang;
+      el.btnLangToggle.textContent = state.lang === 'fr' ? 'FR | EN' : 'EN | FR';
+      document.querySelectorAll('[data-i18n]').forEach(node => {
+        const key = node.getAttribute('data-i18n');
+        const val = I18N[state.lang][key];
+        if (typeof val === 'string') {
+          if (val.includes('<')) node.innerHTML = val;
+          else node.textContent = val;
+        }
+      });
+      updatePlanUI();
+      el.playLabel.textContent = state.isPlaying ? t('pause') : t('play');
+      renderBatchList();
+      updateStatsAndList();
+      drawWaveform();
     }
 
     try {
@@ -634,8 +799,15 @@
       if (savedDir) el.sourceDirInput.value = savedDir;
       if (localStorage.getItem('cutscript_pro_key')) state.isPro = true;
       if (localStorage.getItem('cutscript_hide_hero') === '1') el.heroBanner.classList.add('hidden');
+      const savedLang = localStorage.getItem('cutscript_lang');
+      state.lang = savedLang || ((navigator.language || 'en').toLowerCase().startsWith('fr') ? 'fr' : 'en');
     } catch (_) {}
-    updatePlanUI();
+
+    el.btnLangToggle.addEventListener('click', () => {
+      const next = state.lang === 'en' ? 'fr' : 'en';
+      try { localStorage.setItem('cutscript_lang', next); } catch (_) {}
+      applyLanguage(next);
+    });
 
     el.sourceDirInput.addEventListener('input', () => {
       try { localStorage.setItem('cutscript_source_dir', el.sourceDirInput.value); } catch (_) {}
@@ -699,12 +871,12 @@
         try { localStorage.setItem('cutscript_pro_key', key); } catch (_) {}
         updatePlanUI();
         el.licenseModal.classList.add('hidden');
-        showToast('Licence CutScript Pro activée ! Export Batch & illimité débloqués.');
+        showToast(t('toastProOk'));
         if (state.pendingExportType) {
-          const t = state.pendingExportType;
+          const type = state.pendingExportType;
           state.pendingExportType = null;
-          if (t === 'batch_zip') exportBatchZip();
-          else executeExport(activeItem(), t, false);
+          if (type === 'batch_zip') exportBatchZip();
+          else executeExport(activeItem(), type, false);
         }
       } else {
         el.licenseFeedback.textContent = 'Clé invalide. Utilise CUTSCRIPT-PRO-TEST pour tester.';
@@ -713,10 +885,10 @@
     });
 
     el.btnExport5MinPreview.addEventListener('click', () => {
-      const t = state.pendingExportType;
+      const type = state.pendingExportType;
       state.pendingExportType = null;
       el.licenseModal.classList.add('hidden');
-      if (t && t !== 'batch_zip') executeExport(activeItem(), t, true);
+      if (type && type !== 'batch_zip') executeExport(activeItem(), type, true);
     });
 
     function showToast(msg, type = 'info') {
@@ -857,7 +1029,7 @@
         frameCursor += framesInSlice;
         const pct = Math.min(100, Math.round((frameCursor / totalFrames) * 100));
         el.scanProgressBar.style.width = `${pct}%`;
-        el.scanProgressLabel.textContent = `Lecture WAV 0-RAM : ${pct} %`;
+        el.scanProgressLabel.textContent = `WAV 0-RAM : ${pct} %`;
         await new Promise(r => setTimeout(r, 0));
       }
       el.scanProgressWrap.classList.add('hidden');
@@ -897,7 +1069,7 @@
           lastBin = curBin;
           const pct = Math.min(100, Math.round((mediaEl.currentTime / duration) * 100));
           el.scanProgressBar.style.width = `${pct}%`;
-          el.scanProgressLabel.textContent = `Scan streaming 16x : ${pct} %`;
+          el.scanProgressLabel.textContent = `Streaming 16x : ${pct} %`;
           if (mediaEl.ended || mediaEl.currentTime >= duration - 0.05) { cleanup(); resolve({ rmsDb, duration }); return; }
           requestAnimationFrame(step);
         };
@@ -983,13 +1155,12 @@
     function renderBatchList() {
       if (state.batch.length === 0) { el.batchCard.classList.add('hidden'); return; }
       el.batchCard.classList.remove('hidden');
-      el.batchCount.textContent = String(state.batch.length);
       let totalSaved = 0;
       state.batch.forEach(it => {
         const kept = it.segments.filter(s => s.enabled).reduce((a, s) => a + (s.end - s.start), 0);
         totalSaved += Math.max(0, it.duration - kept);
       });
-      el.batchTotalSaved.textContent = `${totalSaved.toFixed(1)}s économisés`;
+      el.batchCard.querySelector('h2').innerHTML = t('batchHeader', state.batch.length, totalSaved.toFixed(1));
       el.btnExportBatchZip.disabled = state.batch.length === 0;
 
       el.batchList.innerHTML = state.batch.map(it => {
@@ -1036,7 +1207,7 @@
       el.btnPlay.disabled = false;
       el.btnStop.disabled = false;
       el.fileName.textContent = item.clipName;
-      el.fileMeta.textContent = `${item.sampleRate} Hz · ${item.channels} canal(aux) · ${formatTime(item.duration)}`;
+      el.fileMeta.textContent = `${item.sampleRate} Hz · ${item.channels} ch · ${formatTime(item.duration)}`;
       renderBatchList();
       updateStatsAndList();
       drawWaveform();
@@ -1054,7 +1225,7 @@
       el.statCut.textContent = formatTime(keptDuration);
       el.statSaved.textContent = `${savedSec.toFixed(1)}s (${savedPct} %)`;
       el.statSegments.textContent = `${active.length} / ${item.segments.length}`;
-      el.segmentsBadge.textContent = `${item.silences.length} coupe${item.silences.length > 1 ? 's' : ''}`;
+      el.segmentsBadge.textContent = `${item.silences.length} cuts`;
       el.timeDisplay.textContent = `${formatTime(state.currentTime)} / ${formatTime(item.duration)}`;
 
       const canExport = active.length > 0 && item.duration > 0;
@@ -1064,7 +1235,7 @@
       el.btnAutoCalibrate.disabled = !item.rmsDb || item.rmsDb.length === 0;
 
       if (item.segments.length === 0) {
-        el.segmentsList.innerHTML = '<p style="font-size:12px;color:var(--dim);text-align:center;padding:24px 0;margin:0">Aucun segment détecté.</p>';
+        el.segmentsList.innerHTML = `<p style="font-size:12px;color:var(--dim);text-align:center;padding:24px 0;margin:0">${t('noSegs')}</p>`;
         return;
       }
 
@@ -1074,7 +1245,7 @@
             <span><span class="mono" style="color:var(--emerald);margin-right:6px">#${idx + 1}</span><span class="mono">${formatTime(seg.start)} → ${formatTime(seg.end)}</span></span>
             <span class="mono" style="font-size:11px;color:var(--muted)">${(seg.end - seg.start).toFixed(2)}s</span>
           </button>
-          <button type="button" data-toggle-id="${seg.id}" class="seg-toggle" title="Exclure/Inclure" style="background:none;border:none;color:var(--muted);font-size:12px">
+          <button type="button" data-toggle-id="${seg.id}" class="seg-toggle" title="Toggle" style="background:none;border:none;color:var(--muted);font-size:12px">
             ${seg.enabled ? '👁' : '🚫'}
           </button>
         </div>
@@ -1115,7 +1286,7 @@
         ctx.fillStyle = '#475569';
         ctx.font = '12px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Importe un ou plusieurs médias ou clique sur "Audio de démo"', width / 2, height / 2);
+        ctx.fillText(t('waveEmpty'), width / 2, height / 2);
         return;
       }
 
@@ -1141,8 +1312,8 @@
         const binIdx = Math.min(bins.length - 1, Math.floor(x * step));
         const norm = Math.max(0.02, (bins[binIdx] + 65) / 65);
         const barH = Math.min(height - 16, norm * (height - 20));
-        const t = binIdx * state.binDuration;
-        ctx.fillStyle = activeSegs.some(s => t >= s.start && t <= s.end) ? '#10b981' : '#64748b';
+        const tBin = binIdx * state.binDuration;
+        ctx.fillStyle = activeSegs.some(s => tBin >= s.start && tBin <= s.end) ? '#10b981' : '#64748b';
         ctx.fillRect((x / barCount) * width, midY - barH / 2, Math.max(1, width / barCount - 0.5), barH);
       }
 
@@ -1173,7 +1344,7 @@
       if (state.sourceNode) { try { state.sourceNode.stop(); } catch (_) {} state.sourceNode.disconnect(); state.sourceNode = null; }
       if (state.activeMediaEl && !state.activeMediaEl.paused) state.activeMediaEl.pause();
       state.isPlaying = false;
-      el.playLabel.textContent = '▶ Lire';
+      el.playLabel.textContent = t('play');
       if (resetToZero) {
         state.currentTime = 0;
         if (state.activeMediaEl) state.activeMediaEl.currentTime = 0;
@@ -1183,10 +1354,10 @@
       drawWaveform();
     }
 
-    function findNextKeptTime(item, t) {
+    function findNextKeptTime(item, curT) {
       for (const seg of item.segments.filter(s => s.enabled)) {
-        if (t >= seg.start && t < seg.end - 0.01) return t;
-        if (seg.start > t) return seg.start;
+        if (curT >= seg.start && curT < seg.end - 0.01) return curT;
+        if (seg.start > curT) return seg.start;
       }
       return null;
     }
@@ -1227,7 +1398,7 @@
         state.currentTime = next;
       }
       state.isPlaying = true;
-      el.playLabel.textContent = '⏸ Pause';
+      el.playLabel.textContent = t('pause');
       if (item.useMediaElement && state.activeMediaEl) {
         state.activeMediaEl.playbackRate = 1.0;
         state.activeMediaEl.currentTime = state.currentTime;
@@ -1296,7 +1467,7 @@
     document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const p = PRESETS[btn.dataset.preset];
-        if (p) { applyParams(p); showToast(`Preset « ${btn.textContent} » appliqué.`); }
+        if (p) { applyParams(p); showToast(`Preset: ${btn.textContent}`); }
       });
     });
 
@@ -1310,7 +1481,7 @@
       el.paramThreshold.value = optimal;
       el.valThreshold.textContent = `${optimal} dB`;
       recomputeAllBatch();
-      showToast(`Seuil auto-calibré à ${optimal} dB (bruit de fond : ${noiseFloor.toFixed(1)} dB).`);
+      showToast(`Auto-calibrated: ${optimal} dB (floor ${noiseFloor.toFixed(1)} dB)`);
     });
 
     document.querySelectorAll('.zoom-btn').forEach(btn => {
@@ -1391,9 +1562,9 @@
     function executeExport(item, type, limitToFreeWindow) {
       if (!item) return;
       const res = buildExportContent(item, type, limitToFreeWindow);
-      if (!res) { showToast('Aucun segment actif exportable.', 'error'); return; }
+      if (!res) { showToast('No active segments to export.', 'error'); return; }
       downloadBlob(res.filename, new Blob([res.content], { type: res.mime }));
-      showToast(`Export réussi : ${res.filename}`);
+      showToast(t('toastExportOk', res.filename));
     }
 
     function handleExportClick(type) {
@@ -1450,9 +1621,9 @@
     function exportBatchZip() {
       const fmt = el.batchFormatSelect.value;
       const entries = state.batch.map(it => buildExportContent(it, fmt, false)).filter(Boolean);
-      if (entries.length === 0) { showToast('Aucun segment exportable dans le batch.', 'error'); return; }
+      if (entries.length === 0) { showToast('No exportable segments in batch.', 'error'); return; }
       downloadBlob(`cutscript_batch_${fmt}.zip`, buildZipBlob(entries));
-      showToast(`Export Batch .zip réussi : ${entries.length} timelines (${fmt}).`);
+      showToast(t('toastBatchZipOk', entries.length, fmt));
     }
 
     el.btnExportBatchZip.addEventListener('click', () => {
@@ -1465,7 +1636,7 @@
       const mediaUrl = URL.createObjectURL(file);
       const isVideo = file.type.startsWith('video/');
       const sizeMb = file.size / (1024 * 1024);
-      el.fileName.textContent = `Analyse de « ${file.name} » (${sizeMb.toFixed(1)} Mo)...`;
+      el.fileName.textContent = `${file.name} (${sizeMb.toFixed(1)} MB)...`;
 
       if (file.name.toLowerCase().endsWith('.wav')) {
         const wavRes = await tryChunkedWavScan(file);
@@ -1501,7 +1672,7 @@
           segments: [], silences: [], audioBuffer: audioBuf, mediaUrl, isVideo, useMediaElement: isVideo,
         };
       } catch (_) {
-        showToast(`Impossible de décoder « ${file.name} » en RAM. Coche « Forcer Mode 0-RAM ».`, 'error');
+        showToast(`Failed to decode "${file.name}" in RAM. Enable 0-RAM Mode.`, 'error');
         return null;
       }
     }
@@ -1521,7 +1692,7 @@
       }
       if (lastAddedId) {
         selectBatchItem(lastAddedId);
-        showToast(`${files.length} média(s) analysé(s) · ${state.batch.length} rush(s) dans le batch.`);
+        showToast(t('toastBatchLoaded', files.length, state.batch.length));
       }
     }
 
@@ -1538,30 +1709,30 @@
       const data = buf.getChannelData(0);
       const bursts = [[0.4, 2.3, 145], [3.6, 5.8, 160], [6.05, 7.1, 150], [8.9, 11.4, 138], [12.7, 15.1, 155]];
       for (let i = 0; i < data.length; i++) {
-        const t = i / sr;
+        const tSec = i / sr;
         let sVal = (Math.random() * 2 - 1) * 0.002;
         for (const [s, e, f] of bursts) {
-          if (t >= s && t <= e) {
-            const env = Math.min(1, (t - s) / 0.04) * Math.min(1, (e - t) / 0.05);
-            const mod = 0.55 + 0.45 * Math.sin(2 * Math.PI * 4.5 * (t - s));
-            sVal += (0.5 * Math.sin(2 * Math.PI * f * t) + 0.3 * Math.sin(2 * Math.PI * f * 2.02 * t)) * env * mod * 0.38;
+          if (tSec >= s && tSec <= e) {
+            const env = Math.min(1, (tSec - s) / 0.04) * Math.min(1, (e - tSec) / 0.05);
+            const mod = 0.55 + 0.45 * Math.sin(2 * Math.PI * 4.5 * (tSec - s));
+            sVal += (0.5 * Math.sin(2 * Math.PI * f * tSec) + 0.3 * Math.sin(2 * Math.PI * f * 2.02 * tSec)) * env * mod * 0.38;
           }
         }
         data[i] = sVal;
       }
       const item = {
-        id: Date.now() + Math.random(), clipName: `demo_cours_obs_${state.batch.length + 1}.wav`,
+        id: Date.now() + Math.random(), clipName: `demo_obs_course_${state.batch.length + 1}.wav`,
         duration: dur, sampleRate: sr, channels: 1, rmsDb: computeRmsBins(buf),
         segments: [], silences: [], audioBuffer: buf, mediaUrl: null, isVideo: false, useMediaElement: false,
       };
       computeSegmentsForItem(item);
       state.batch.push(item);
       selectBatchItem(item.id);
-      showToast('Rush de démo ajouté au Batch !');
+      showToast(t('toastDemo'));
     });
 
     window.addEventListener('resize', drawWaveform);
-    drawWaveform();
+    applyLanguage(state.lang);
   </script>
 </body>
 </html>
