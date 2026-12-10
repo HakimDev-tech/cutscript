@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CutScript Pro — Moteur de montage 0-Upload (FCPXML / XMEML / EDL)</title>
+  <title>CutScript Pro — Montage automatique 0-Upload (FCPXML / XMEML / EDL)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -55,16 +55,20 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white">CutScript</h1>
-            <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">PRO · Studio Engine</span>
+            <span id="planBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Gratuit (&le; 5 min)</span>
           </div>
           <p class="text-xs text-slate-400">Détection anti-clic, streaming gros fichiers &amp; export NLE exact</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
+        <button id="btnUpgrade" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
+          <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+          <span id="btnUpgradeLabel">Passer Pro (39 €)</span>
+        </button>
         <button id="btnDemo" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
           <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i>
-          <span>Audio de démo</span>
+          <span class="hidden sm:inline">Audio de démo</span>
         </button>
         <label for="fileInput" class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold transition">
           <i data-lucide="upload" class="w-3.5 h-3.5"></i>
@@ -77,6 +81,20 @@
 
   <!-- Main Workspace -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5">
+    <!-- Compact Value-Prop Hero Banner (dismissible) -->
+    <section id="heroBanner" class="rounded-xl bg-gradient-to-r from-emerald-500/10 via-cyan-500/5 to-slate-900 border border-emerald-500/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-col gap-1">
+        <p class="text-sm font-semibold text-white">Coupez 2 heures de silences en 10 secondes — sans jamais uploader vos rushs.</p>
+        <p class="text-xs text-slate-300">Analyse 100 % locale dans votre navigateur. Exportez directement votre timeline découpée vers DaVinci Resolve, Premiere Pro, Final Cut ou CapCut.</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnOpenPricingFromHero" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-950 hover:bg-slate-200 transition">Voir la licence Pro</button>
+        <button id="btnDismissHero" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Masquer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
     <!-- Toast Banner -->
     <div id="statusToast" class="hidden rounded-lg border px-4 py-2.5 text-xs flex items-center justify-between gap-3">
       <span id="statusToastText"></span>
@@ -105,7 +123,7 @@
         </div>
       </div>
 
-      <!-- Streaming Progress Bar (shown only during large-file scan) -->
+      <!-- Streaming Progress Bar -->
       <div id="scanProgressWrap" class="hidden mt-4 pt-3 border-t border-slate-800/80 flex flex-col gap-2">
         <div class="flex items-center justify-between text-xs">
           <span id="scanProgressLabel" class="text-emerald-400 font-medium">Analyse streaming en cours...</span>
@@ -160,12 +178,10 @@
             </div>
           </div>
 
-          <!-- Canvas Wrapper -->
           <div id="waveScroll" class="relative w-full overflow-x-auto scrollbar-thin rounded-lg bg-[#080b10] border border-slate-800">
             <canvas id="waveCanvas" class="block h-52 cursor-crosshair"></canvas>
           </div>
 
-          <!-- Transport Bar -->
           <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div class="flex items-center gap-2.5">
               <button id="btnPlay" type="button" disabled class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 transition">
@@ -191,7 +207,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-sm font-semibold text-white">Export Studio NLE (Cadence &amp; Relink exacts)</h2>
-              <p class="text-xs text-slate-400">Timebases rationnelles NTSC/PAL sans dérive audio sur de longues timelines.</p>
+              <p class="text-xs text-slate-400">Gratuit jusqu'à 5 min de média · Illimité avec la licence Pro.</p>
             </div>
             <div class="flex items-center gap-2">
               <label for="fpsSelect" class="text-xs text-slate-400">Cadence :</label>
@@ -209,7 +225,6 @@
             </div>
           </div>
 
-          <!-- Optional source folder for zero-click relink -->
           <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/80">
             <label for="sourceDirInput" class="text-[11px] font-medium text-slate-300 shrink-0">Dossier source (relink auto) :</label>
             <input id="sourceDirInput" type="text" placeholder="Ex: /Users/hakim/Videos/ ou D:\Rushs\ (optionnel)" class="flex-1 bg-slate-950 border border-slate-800 rounded-md px-2.5 py-1 text-xs font-mono text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-emerald-500" />
@@ -219,7 +234,7 @@
             <button id="btnExportFcpxml" type="button" disabled class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700/80 text-left transition group">
               <div>
                 <p class="text-xs font-semibold text-white group-hover:text-emerald-400 transition">DaVinci / Final Cut</p>
-                <p class="text-[11px] font-mono text-slate-400">.fcpxml (v1.9 rationnel)</p>
+                <p class="text-[11px] font-mono text-slate-400">.fcpxml (v1.9)</p>
               </div>
               <i data-lucide="download" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400"></i>
             </button>
@@ -227,7 +242,7 @@
             <button id="btnExportPremiere" type="button" disabled class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700/80 text-left transition group">
               <div>
                 <p class="text-xs font-semibold text-white group-hover:text-emerald-400 transition">Premiere Pro / CapCut</p>
-                <p class="text-[11px] font-mono text-slate-400">.xml (XMEML v5 lié)</p>
+                <p class="text-[11px] font-mono text-slate-400">.xml (XMEML v5)</p>
               </div>
               <i data-lucide="download" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400"></i>
             </button>
@@ -235,14 +250,13 @@
             <button id="btnExportEdl" type="button" disabled class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700/80 text-left transition group">
               <div>
                 <p class="text-xs font-semibold text-white group-hover:text-emerald-400 transition">Universel CMX 3600</p>
-                <p class="text-[11px] font-mono text-slate-400">.edl (DF / NDF)</p>
+                <p class="text-[11px] font-mono text-slate-400">.edl (Timecode)</p>
               </div>
               <i data-lucide="download" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400"></i>
             </button>
           </div>
         </div>
 
-        <!-- Media Preview (only shown when a video or streaming audio is loaded) -->
         <div id="videoCard" class="hidden rounded-xl bg-[#0f141e] border border-slate-800/90 p-4">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-medium text-slate-300">Aperçu vidéo synchronisé</span>
@@ -255,7 +269,6 @@
 
       <!-- Right: Presets + Parameters + Segments List (4 cols) -->
       <div class="lg:col-span-4 flex flex-col gap-4">
-        <!-- Detection Controls -->
         <div class="rounded-xl bg-[#0f141e] border border-slate-800/90 p-4 flex flex-col gap-3.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-semibold text-white">Réglages Studio</h2>
@@ -264,18 +277,16 @@
                 <i data-lucide="wand-2" class="w-3 h-3"></i>
                 <span>Auto-calibrer</span>
               </button>
-              <button id="btnResetParams" type="button" class="text-[11px] text-slate-400 hover:text-emerald-400 transition">Défaut</button>
+              <button id="btnResetParams" type="button" class="text-[11px] text-slate-400 hover:text-emerald-400 transition">Réinitialiser</button>
             </div>
           </div>
 
-          <!-- Presets -->
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" data-preset="podcast" class="preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Podcast</button>
             <button type="button" data-preset="youtube" class="preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">YouTube</button>
             <button type="button" data-preset="course" class="preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Formation</button>
           </div>
 
-          <!-- Threshold -->
           <div class="flex flex-col gap-1">
             <div class="flex justify-between text-xs">
               <label for="paramThreshold" class="text-slate-300 font-medium">Seuil de silence</label>
@@ -284,7 +295,6 @@
             <input id="paramThreshold" type="range" min="-60" max="-10" step="1" value="-34" class="w-full" />
           </div>
 
-          <!-- Min Silence -->
           <div class="flex flex-col gap-1">
             <div class="flex justify-between text-xs">
               <label for="paramMinSilence" class="text-slate-300 font-medium">Durée min. du silence</label>
@@ -293,7 +303,6 @@
             <input id="paramMinSilence" type="range" min="150" max="2000" step="50" value="400" class="w-full" />
           </div>
 
-          <!-- Padding -->
           <div class="flex flex-col gap-1">
             <div class="flex justify-between text-xs">
               <label for="paramPadding" class="text-slate-300 font-medium">Marge de respiration</label>
@@ -302,7 +311,6 @@
             <input id="paramPadding" type="range" min="0" max="400" step="20" value="120" class="w-full" />
           </div>
 
-          <!-- Anti-click Min Speech -->
           <div class="flex flex-col gap-1">
             <div class="flex justify-between text-xs">
               <label for="paramMinSpeech" class="text-slate-300 font-medium">Filtre anti-clic (parole min.)</label>
@@ -313,7 +321,6 @@
           </div>
         </div>
 
-        <!-- Segments List -->
         <div class="rounded-xl bg-[#0f141e] border border-slate-800/90 p-4 flex flex-col gap-3 flex-1 min-h-[240px]">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-semibold text-white">Segments conservés</h2>
@@ -328,8 +335,67 @@
     </section>
   </main>
 
+  <!-- Pro License / Paywall Modal -->
+  <div id="licenseModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#111622] border border-slate-700/80 shadow-2xl p-6 flex flex-col gap-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300">
+            <i data-lucide="crown" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold text-white">CutScript Pro — Licence à vie</h3>
+            <p class="text-xs text-slate-400">Paiement unique · Zéro abonnement · 100 % local</p>
+          </div>
+        </div>
+        <button id="btnCloseLicenseModal" type="button" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="paywallContextMsg" class="hidden rounded-lg bg-amber-500/10 border border-amber-500/25 px-3.5 py-2.5 text-xs text-amber-200">
+        Ton média dépasse la limite gratuite de <strong>5 minutes</strong>. Passe en Pro pour exporter l'intégralité, ou exporte un aperçu des 5 premières minutes.
+      </div>
+
+      <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-4 flex flex-col gap-2 text-xs text-slate-300">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-semibold text-white text-sm">Accès Pro illimité</span>
+          <span class="font-mono text-lg font-bold text-emerald-400">39 € <span class="text-[11px] font-normal text-slate-400">à vie</span></span>
+        </div>
+        <p class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> Export illimité (1h, 2h, 4h+) en FCPXML, XMEML &amp; EDL</p>
+        <p class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> Mode 0-RAM streaming pour gros rushs 4K</p>
+        <p class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> Mises à jour futures incluses</p>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <a id="btnBuyPro" href="https://gumroad.com" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs text-center transition">
+          Obtenir une clé Pro (39 € sur Gumroad / LemonSqueezy)
+        </a>
+        <button id="btnExport5MinPreview" type="button" class="hidden w-full py-2 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition">
+          Exporter uniquement l'aperçu gratuit (5 premières min.)
+        </button>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 flex flex-col gap-2">
+        <label for="licenseKeyInput" class="text-xs font-medium text-slate-300">Tu as déjà une clé de licence ?</label>
+        <div class="flex gap-2">
+          <input id="licenseKeyInput" type="text" placeholder="Ex: CUTSCRIPT-PRO-TEST" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500" />
+          <button id="btnActivateLicense" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-600 transition">Activer</button>
+        </div>
+        <p id="licenseFeedback" class="text-[11px] text-slate-500">Clé de test incluse pour démo : <span class="font-mono text-slate-300">CUTSCRIPT-PRO-TEST</span></p>
+      </div>
+    </div>
+  </div>
+
   <script>
     lucide.createIcons();
+
+    const LICENSE_CONFIG = {
+      freeLimitSec: 300,
+      gumroadProductId: '',
+      checkoutUrl: 'https://gumroad.com',
+      demoKey: 'CUTSCRIPT-PRO-TEST',
+    };
 
     const FPS_PROFILES = {
       '23.976': { num: 24000, den: 1001, timebase: 24, ntsc: true, dropFrame: false, exact: 24000 / 1001, nominal: 24 },
@@ -378,6 +444,8 @@
       playStartOffset: 0,
       rafId: null,
       scanCancelled: false,
+      isPro: false,
+      pendingExportType: null,
     };
 
     const el = {
@@ -425,15 +493,129 @@
       btnExportFcpxml: document.getElementById('btnExportFcpxml'),
       btnExportPremiere: document.getElementById('btnExportPremiere'),
       btnExportEdl: document.getElementById('btnExportEdl'),
+      heroBanner: document.getElementById('heroBanner'),
+      btnDismissHero: document.getElementById('btnDismissHero'),
+      btnOpenPricingFromHero: document.getElementById('btnOpenPricingFromHero'),
+      planBadge: document.getElementById('planBadge'),
+      btnUpgrade: document.getElementById('btnUpgrade'),
+      btnUpgradeLabel: document.getElementById('btnUpgradeLabel'),
+      licenseModal: document.getElementById('licenseModal'),
+      btnCloseLicenseModal: document.getElementById('btnCloseLicenseModal'),
+      paywallContextMsg: document.getElementById('paywallContextMsg'),
+      btnBuyPro: document.getElementById('btnBuyPro'),
+      btnExport5MinPreview: document.getElementById('btnExport5MinPreview'),
+      licenseKeyInput: document.getElementById('licenseKeyInput'),
+      btnActivateLicense: document.getElementById('btnActivateLicense'),
+      licenseFeedback: document.getElementById('licenseFeedback'),
     };
+
+    el.btnBuyPro.href = LICENSE_CONFIG.checkoutUrl;
+
+    function updatePlanUI() {
+      if (state.isPro) {
+        el.planBadge.textContent = 'PRO · Illimité';
+        el.planBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        el.btnUpgradeLabel.textContent = 'Licence Pro active';
+        el.btnUpgrade.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 transition';
+      } else {
+        el.planBadge.textContent = 'Gratuit (≤ 5 min)';
+        el.planBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+        el.btnUpgradeLabel.textContent = 'Passer Pro (39 €)';
+      }
+    }
 
     try {
       const savedDir = localStorage.getItem('cutscript_source_dir');
       if (savedDir) el.sourceDirInput.value = savedDir;
+      if (localStorage.getItem('cutscript_pro_key')) state.isPro = true;
+      if (localStorage.getItem('cutscript_hide_hero') === '1') el.heroBanner.classList.add('hidden');
     } catch (_) {}
+    updatePlanUI();
 
     el.sourceDirInput.addEventListener('input', () => {
       try { localStorage.setItem('cutscript_source_dir', el.sourceDirInput.value); } catch (_) {}
+    });
+
+    el.btnDismissHero.addEventListener('click', () => {
+      el.heroBanner.classList.add('hidden');
+      try { localStorage.setItem('cutscript_hide_hero', '1'); } catch (_) {}
+    });
+
+    function openLicenseModal(exportType = null) {
+      state.pendingExportType = exportType;
+      if (exportType) {
+        el.paywallContextMsg.classList.remove('hidden');
+        el.btnExport5MinPreview.classList.remove('hidden');
+      } else {
+        el.paywallContextMsg.classList.add('hidden');
+        el.btnExport5MinPreview.classList.add('hidden');
+      }
+      el.licenseModal.classList.remove('hidden');
+    }
+
+    el.btnUpgrade.addEventListener('click', () => openLicenseModal(null));
+    el.btnOpenPricingFromHero.addEventListener('click', () => openLicenseModal(null));
+    el.btnCloseLicenseModal.addEventListener('click', () => el.licenseModal.classList.add('hidden'));
+
+    el.btnActivateLicense.addEventListener('click', async () => {
+      const key = (el.licenseKeyInput.value || '').trim();
+      if (!key) {
+        el.licenseFeedback.textContent = 'Entre une clé de licence valide.';
+        el.licenseFeedback.className = 'text-[11px] text-rose-400';
+        return;
+      }
+
+      let valid = false;
+      if (key === LICENSE_CONFIG.demoKey) {
+        valid = true;
+      } else if (LICENSE_CONFIG.gumroadProductId) {
+        el.btnActivateLicense.disabled = true;
+        el.licenseFeedback.textContent = 'Vérification auprès de Gumroad...';
+        el.licenseFeedback.className = 'text-[11px] text-slate-400';
+        try {
+          const resp = await fetch('https://api.gumroad.com/v2/licenses/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+              product_id: LICENSE_CONFIG.gumroadProductId,
+              license_key: key,
+            }),
+          });
+          const data = await resp.json();
+          valid = Boolean(data && data.success && !data.purchase?.refunded && !data.purchase?.chargebacked);
+        } catch (_) {
+          el.licenseFeedback.textContent = 'Erreur réseau lors de la vérification Gumroad.';
+          el.licenseFeedback.className = 'text-[11px] text-rose-400';
+          el.btnActivateLicense.disabled = false;
+          return;
+        }
+        el.btnActivateLicense.disabled = false;
+      } else {
+        valid = /^CUTSCRIPT-[A-Z0-9]{4,}-[A-Z0-9]{4,}$/i.test(key);
+      }
+
+      if (valid) {
+        state.isPro = true;
+        try { localStorage.setItem('cutscript_pro_key', key); } catch (_) {}
+        updatePlanUI();
+        el.licenseModal.classList.add('hidden');
+        showToast('Licence CutScript Pro activée ! Export illimité débloqué.');
+        if (state.pendingExportType) {
+          const t = state.pendingExportType;
+          state.pendingExportType = null;
+          executeExport(t, false);
+        }
+      } else {
+        el.licenseFeedback.textContent = 'Clé invalide. Utilise CUTSCRIPT-PRO-TEST pour tester.';
+        el.licenseFeedback.className = 'text-[11px] text-rose-400';
+      }
+    });
+
+    el.btnExport5MinPreview.addEventListener('click', () => {
+      const t = state.pendingExportType;
+      state.pendingExportType = null;
+      el.licenseModal.classList.add('hidden');
+      if (t) executeExport(t, true);
     });
 
     function showToast(msg, type = 'info') {
@@ -1171,58 +1353,73 @@
       return name.replace(/\.[^/.]+$/, '') || 'cutscript_timeline';
     }
 
-    el.btnExportEdl.addEventListener('click', () => {
-      const segs = getActiveSegments();
-      if (segs.length === 0) return;
+    function handleExportClick(type) {
+      if (!state.isPro && state.duration > LICENSE_CONFIG.freeLimitSec) {
+        openLicenseModal(type);
+        return;
+      }
+      executeExport(type, false);
+    }
+
+    function executeExport(type, limitToFreeWindow) {
+      let segs = getActiveSegments();
+      if (limitToFreeWindow) {
+        segs = segs
+          .filter(s => s.start < LICENSE_CONFIG.freeLimitSec)
+          .map(s => ({ ...s, end: Math.min(s.end, LICENSE_CONFIG.freeLimitSec) }));
+      }
+      if (segs.length === 0) {
+        showToast('Aucun segment actif dans la plage exportable.', 'error');
+        return;
+      }
+
       const profile = FPS_PROFILES[state.fpsKey] || FPS_PROFILES['25'];
-      const lines = [
-        `TITLE: ${baseNameNoExt(state.clipName)}_CutScript`,
-        `FCM: ${profile.dropFrame ? 'DROP FRAME' : 'NON-DROP FRAME'}`,
-        '',
-      ];
-      let recCursor = 0;
-      segs.forEach((seg, idx) => {
-        const num = String(idx + 1).padStart(3, '0');
-        const dur = seg.end - seg.start;
-        const srcIn = formatTimecode(seg.start, profile);
-        const srcOut = formatTimecode(seg.end, profile);
-        const recIn = formatTimecode(recCursor, profile);
-        const recOut = formatTimecode(recCursor + dur, profile);
-        lines.push(`${num}  AX       AA/V  C        ${srcIn} ${srcOut} ${recIn} ${recOut}`);
-        lines.push(`* FROM CLIP NAME: ${state.clipName}`);
-        recCursor += dur;
-      });
-      const outName = `${baseNameNoExt(state.clipName)}_cutscript.edl`;
-      downloadTextFile(outName, lines.join('\n'), 'text/plain');
-      showToast(`Export EDL réussi : ${outName} (${segs.length} coupes · ${state.fpsKey}).`);
-    });
+      const suffix = limitToFreeWindow ? '_preview5m' : '';
 
-    el.btnExportFcpxml.addEventListener('click', () => {
-      const segs = getActiveSegments();
-      if (segs.length === 0) return;
-      const profile = FPS_PROFILES[state.fpsKey] || FPS_PROFILES['25'];
-      const frameDur = `${profile.den}/${profile.num}s`;
-      const totalFrames = Math.max(1, Math.round(state.duration * profile.exact));
-      const safeName = escapeXml(state.clipName);
-      const base = escapeXml(baseNameNoExt(state.clipName));
-      const mediaUri = escapeXml(buildMediaUri(state.clipName, false));
+      if (type === 'edl') {
+        const lines = [
+          `TITLE: ${baseNameNoExt(state.clipName)}_CutScript`,
+          `FCM: ${profile.dropFrame ? 'DROP FRAME' : 'NON-DROP FRAME'}`,
+          '',
+        ];
+        let recCursor = 0;
+        segs.forEach((seg, idx) => {
+          const num = String(idx + 1).padStart(3, '0');
+          const dur = seg.end - seg.start;
+          const srcIn = formatTimecode(seg.start, profile);
+          const srcOut = formatTimecode(seg.end, profile);
+          const recIn = formatTimecode(recCursor, profile);
+          const recOut = formatTimecode(recCursor + dur, profile);
+          lines.push(`${num}  AX       AA/V  C        ${srcIn} ${srcOut} ${recIn} ${recOut}`);
+          lines.push(`* FROM CLIP NAME: ${state.clipName}`);
+          recCursor += dur;
+        });
+        const outName = `${baseNameNoExt(state.clipName)}${suffix}_cutscript.edl`;
+        downloadTextFile(outName, lines.join('\n'), 'text/plain');
+        showToast(`Export EDL réussi : ${outName} (${segs.length} coupes · ${state.fpsKey}).`);
+      } else if (type === 'fcpxml') {
+        const frameDur = `${profile.den}/${profile.num}s`;
+        const totalFrames = Math.max(1, Math.round(state.duration * profile.exact));
+        const safeName = escapeXml(state.clipName);
+        const base = escapeXml(baseNameNoExt(state.clipName));
+        const mediaUri = escapeXml(buildMediaUri(state.clipName, false));
 
-      let offsetFrames = 0;
-      const clipsXml = segs.map((seg) => {
-        const startF = Math.round(seg.start * profile.exact);
-        const durF = Math.max(1, Math.round((seg.end - seg.start) * profile.exact));
-        const offsetStr = `${offsetFrames * profile.den}/${profile.num}s`;
-        const startStr = `${startF * profile.den}/${profile.num}s`;
-        const durStr = `${durF * profile.den}/${profile.num}s`;
-        const xml = `            <asset-clip ref="r2" offset="${offsetStr}" name="${safeName}" start="${startStr}" duration="${durStr}" format="r1" audioRole="dialogue"/>`;
-        offsetFrames += durF;
-        return xml;
-      }).join('\n');
+        let offsetFrames = 0;
+        const clipsXml = segs.map((seg) => {
+          const startF = Math.round(seg.start * profile.exact);
+          const durF = Math.max(1, Math.round((seg.end - seg.start) * profile.exact));
+          const offsetStr = `${offsetFrames * profile.den}/${profile.num}s`;
+          const startStr = `${startF * profile.den}/${profile.num}s`;
+          const durStr = `${durF * profile.den}/${profile.num}s`;
+          const xml = `            <asset-clip ref="r2" offset="${offsetStr}" name="${safeName}" start="${startStr}" duration="${durStr}" format="r1" audioRole="dialogue"/>`;
+          offsetFrames += durF;
+          return xml;
+        }).join('\n');
 
-      const seqDurStr = `${offsetFrames * profile.den}/${profile.num}s`;
-      const totalDurStr = `${totalFrames * profile.den}/${profile.num}s`;
+        const seqDurStr = `${offsetFrames * profile.den}/${profile.num}s`;
+        const totalDurStr = `${totalFrames * profile.den}/${profile.num}s`;
 
-      const fcpxml = `<?xml version="1.0" encoding="UTF-8"?>
+        const fcpxml = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE fcpxml>
 <fcpxml version="1.9">
   <resources>
@@ -1244,37 +1441,32 @@ ${clipsXml}
   </library>
 </fcpxml>`;
 
-      const outName = `${baseNameNoExt(state.clipName)}_cutscript.fcpxml`;
-      downloadTextFile(outName, fcpxml, 'application/xml');
-      showToast(`Export FCPXML v1.9 réussi : ${outName} (${segs.length} clips · ${frameDur}).`);
-    });
+        const outName = `${baseNameNoExt(state.clipName)}${suffix}_cutscript.fcpxml`;
+        downloadTextFile(outName, fcpxml, 'application/xml');
+        showToast(`Export FCPXML v1.9 réussi : ${outName} (${segs.length} clips).`);
+      } else if (type === 'premiere') {
+        const totalFrames = Math.max(1, Math.round(state.duration * profile.exact));
+        const safeName = escapeXml(state.clipName);
+        const base = escapeXml(baseNameNoExt(state.clipName));
+        const mediaUri = escapeXml(buildMediaUri(state.clipName, true));
+        const ntscFlag = profile.ntsc ? 'TRUE' : 'FALSE';
 
-    el.btnExportPremiere.addEventListener('click', () => {
-      const segs = getActiveSegments();
-      if (segs.length === 0) return;
-      const profile = FPS_PROFILES[state.fpsKey] || FPS_PROFILES['25'];
-      const totalFrames = Math.max(1, Math.round(state.duration * profile.exact));
-      const safeName = escapeXml(state.clipName);
-      const base = escapeXml(baseNameNoExt(state.clipName));
-      const mediaUri = escapeXml(buildMediaUri(state.clipName, true));
-      const ntscFlag = profile.ntsc ? 'TRUE' : 'FALSE';
+        let recFrame = 0;
+        const videoItems = [];
+        const audioItems = [];
 
-      let recFrame = 0;
-      const videoItems = [];
-      const audioItems = [];
+        segs.forEach((seg, idx) => {
+          const inF = Math.round(seg.start * profile.exact);
+          const outF = Math.max(inF + 1, Math.round(seg.end * profile.exact));
+          const durF = outF - inF;
+          const startF = recFrame;
+          const endF = recFrame + durF;
+          recFrame = endF;
 
-      segs.forEach((seg, idx) => {
-        const inF = Math.round(seg.start * profile.exact);
-        const outF = Math.max(inF + 1, Math.round(seg.end * profile.exact));
-        const durF = outF - inF;
-        const startF = recFrame;
-        const endF = recFrame + durF;
-        recFrame = endF;
+          const vId = `vclip-${idx + 1}`;
+          const aId = `aclip-${idx + 1}`;
 
-        const vId = `vclip-${idx + 1}`;
-        const aId = `aclip-${idx + 1}`;
-
-        videoItems.push(`          <clipitem id="${vId}">
+          videoItems.push(`          <clipitem id="${vId}">
             <name>${safeName}</name>
             <duration>${totalFrames}</duration>
             <rate><timebase>${profile.timebase}</timebase><ntsc>${ntscFlag}</ntsc></rate>
@@ -1287,7 +1479,7 @@ ${clipsXml}
             <link><linkclipref>${aId}</linkclipref><mediatype>audio</mediatype><trackindex>1</trackindex><clipindex>${idx + 1}</clipindex></link>
           </clipitem>`);
 
-        audioItems.push(`          <clipitem id="${aId}">
+          audioItems.push(`          <clipitem id="${aId}">
             <name>${safeName}</name>
             <duration>${totalFrames}</duration>
             <rate><timebase>${profile.timebase}</timebase><ntsc>${ntscFlag}</ntsc></rate>
@@ -1299,9 +1491,9 @@ ${clipsXml}
             <link><linkclipref>${vId}</linkclipref><mediatype>video</mediatype><trackindex>1</trackindex><clipindex>${idx + 1}</clipindex></link>
             <link><linkclipref>${aId}</linkclipref><mediatype>audio</mediatype><trackindex>1</trackindex><clipindex>${idx + 1}</clipindex></link>
           </clipitem>`);
-      });
+        });
 
-      const xmeml = `<?xml version="1.0" encoding="UTF-8"?>
+        const xmeml = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE xmeml>
 <xmeml version="5">
   <sequence>
@@ -1329,10 +1521,15 @@ ${audioItems.join('\n')}
   </file>
 </xmeml>`;
 
-      const outName = `${baseNameNoExt(state.clipName)}_premiere.xml`;
-      downloadTextFile(outName, xmeml, 'application/xml');
-      showToast(`Export XMEML v5 réussi : ${outName} (${segs.length} clips liés V+A).`);
-    });
+        const outName = `${baseNameNoExt(state.clipName)}${suffix}_premiere.xml`;
+        downloadTextFile(outName, xmeml, 'application/xml');
+        showToast(`Export XMEML v5 réussi : ${outName} (${segs.length} clips liés V+A).`);
+      }
+    }
+
+    el.btnExportEdl.addEventListener('click', () => handleExportClick('edl'));
+    el.btnExportFcpxml.addEventListener('click', () => handleExportClick('fcpxml'));
+    el.btnExportPremiere.addEventListener('click', () => handleExportClick('premiere'));
 
     async function loadFile(file) {
       if (!file) return;
