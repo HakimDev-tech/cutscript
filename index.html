@@ -294,11 +294,11 @@
         <button id="btnLangToggle" type="button" class="btn mono" title="Switch language (EN / FR)">EN / FR</button>
         <button id="btnUpgrade" type="button" class="btn btn-amber">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
-          <span id="btnUpgradeLabel">Passer Pro (39 €)</span>
+          <span id="btnUpgradeLabel">Go Pro ($39)</span>
         </button>
         <button id="btnDemo" type="button" class="btn">
           <svg class="ico" style="color:#10b981" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
-          <span data-i18n="btnDemo">Demo Audio</span>
+          <span data-i18n="btnDemo">Sample Take</span>
         </button>
         <label for="fileInput" class="btn btn-primary" style="cursor:pointer">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -458,7 +458,7 @@
 
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#0b0f17;padding:8px 10px;border-radius:8px;border:1px solid var(--border)">
             <label for="sourceDirInput" style="font-size:11px;color:#cbd5e1;font-weight:500" data-i18n="sourceDirLabel">Source Folder (auto-relink):</label>
-            <input id="sourceDirInput" type="text" placeholder="Ex: /Users/hakim/Videos/ ou D:\Cours_OBS\" class="input-box mono" style="flex:1;min-width:0" />
+            <input id="sourceDirInput" type="text" placeholder="Ex: /Users/creator/Videos/ or D:\OBS_Recordings\" class="input-box mono" style="flex:1;min-width:0" />
           </div>
 
           <div class="export-grid">
@@ -553,12 +553,19 @@
             <span id="segmentsBadge" class="mono" style="font-size:11px;color:var(--muted)">0 coupes</span>
           </div>
           <div id="segmentsList" class="scroll-list">
-            <p style="font-size:12px;color:var(--dim);text-align:center;padding:24px 0;margin:0">Charge un ou plusieurs médias pour voir les segments.</p>
+            <p style="font-size:12px;color:var(--dim);text-align:center;padding:24px 0;margin:0" data-i18n="segsEmpty">Load one or more media files to inspect segments.</p>
           </div>
         </div>
       </div>
     </section>
   </main>
+
+  <footer style="border-top:1px solid var(--border);padding:14px 0;font-size:11px;color:var(--dim)">
+    <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+      <span data-i18n="footerLeft">CutScript · 100% Client-Side Audio Engine (Zero Upload)</span>
+      <span class="mono" data-i18n="footerRight">FCPXML v1.9 · XMEML v5 · CMX 3600 EDL</span>
+    </div>
+  </footer>
 
   <!-- License Modal -->
   <div id="licenseModal" class="modal-backdrop hidden">
@@ -582,13 +589,18 @@
         <span data-i18n="exportPreview">Export Free Preview (first 5 min)</span>
       </button>
 
-      <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px">
+      <div id="proActiveBox" class="hidden" style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:8px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span style="font-size:12px;color:#6ee7b7;font-weight:600" data-i18n="proActiveNotice">Pro license active on this browser.</span>
+        <button id="btnDeactivateLicense" type="button" class="btn" style="min-height:28px;padding:4px 8px;font-size:11px" data-i18n="deactivateBtn">Sign out</button>
+      </div>
+
+      <div id="licenseFormWrap" style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px">
         <label for="licenseKeyInput" style="font-size:12px;color:#cbd5e1" data-i18n="activateLabel">Activate existing license key:</label>
         <div style="display:flex;gap:8px">
-          <input id="licenseKeyInput" type="text" placeholder="CUTSCRIPT-PRO-TEST" class="input-box mono" style="flex:1" />
+          <input id="licenseKeyInput" type="text" placeholder="A1B2C3-D4E5F6-G7H8I9" class="input-box mono" style="flex:1" />
           <button id="btnActivateLicense" type="button" class="btn" data-i18n="activateBtn">Activate</button>
         </div>
-        <p id="licenseFeedback" style="margin:0;font-size:11px;color:var(--dim)">Clé démo : <span class="mono" style="color:#cbd5e1">CUTSCRIPT-PRO-TEST</span></p>
+        <p id="licenseFeedback" style="margin:0;font-size:11px;color:var(--dim)"></p>
       </div>
     </div>
   </div>
@@ -599,7 +611,6 @@
       provider: 'whop',
       verifyEndpoint: '/api/verify-license',
       checkoutUrl: 'https://whop.com',
-      demoKey: 'CUTSCRIPT-PRO-TEST',
     };
 
     const FPS_PROFILES = {
@@ -648,7 +659,7 @@
     const I18N = {
       en: {
         brandSub: 'For OBS educators, podcasters & DaVinci / CapCut creators',
-        btnDemo: 'Demo Audio',
+        btnDemo: 'Sample Take',
         btnImport: 'Import Clips (Batch)',
         heroTitle: 'Cut 10 OBS or camera takes at once — no account, no upload, no subscription.',
         heroSub: 'Built for free DaVinci Resolve, Premiere & CapCut. Dual-threshold hysteresis protects soft word endings + Batch .zip export.',
@@ -682,15 +693,18 @@
         lblPadding: 'Breathing Padding',
         lblMinSpeech: 'Anti-Click Filter (keyboard/mouse)',
         keptSegments: 'Kept Segments',
+        segsEmpty: 'Load one or more media files to inspect segments.',
         modalTitle: 'CutScript Pro — Lifetime License',
         modalSub: '$39 one-time · Batch .zip export & unlimited length',
         paywallMsg: 'Batch .zip export and clips longer than 5 min require a Pro license.',
         buyPro: 'Get Pro Key on Whop ($39 lifetime)',
-        enterLicenseKey: 'Enter a valid license key.',
-        verifyingLicense: 'Verifying Whop license...',
-        licenseNotConfigured: 'Whop API not configured on Vercel yet. Use CUTSCRIPT-PRO-TEST to test.',
+        enterLicenseKey: 'Enter your Whop license key.',
+        verifyingLicense: 'Verifying license...',
+        licenseNotConfigured: 'License verification service is currently unavailable. Please try again shortly.',
         licenseNetworkErr: 'Verification error. Check your connection and try again.',
-        licenseInvalid: 'Invalid or inactive Whop key. Use CUTSCRIPT-PRO-TEST to test.',
+        licenseInvalid: 'Invalid or inactive license key.',
+        proActiveNotice: 'Pro license active on this browser.',
+        deactivateBtn: 'Remove key',
         exportPreview: 'Export Free Preview (first 5 min)',
         activateLabel: 'Activate existing license key:',
         activateBtn: 'Activate',
@@ -698,28 +712,39 @@
         guideStep1: '<strong>Export:</strong> Download <code>.fcpxml</code> (DaVinci Resolve / Final Cut) or <code>.xml</code> (Premiere / CapCut Desktop).',
         guideStep2: '<strong>Import Timeline:</strong> In DaVinci Resolve: <code>File → Import → Timeline...</code> (or <code>File → Import...</code> in Premiere / CapCut).',
         guideStep3: '<strong>Relink Media:</strong> If your Source Folder wasn’t set, simply point your editor to your original video folder once.',
+        footerLeft: 'CutScript · 100% Client-Side Audio Engine (Zero Upload)',
+        footerRight: 'FCPXML v1.9 · XMEML v5 · CMX 3600 EDL',
         planFree: 'Free (≤ 5 min)',
         planPro: 'PRO · Unlimited',
         upgradeFree: 'Go Pro ($39)',
         upgradePro: 'Pro License Active',
         play: '▶ Play',
         pause: '⏸ Pause',
-        waveEmpty: 'Import media files or click "Demo Audio"',
+        waveEmpty: 'Import media files or click "Sample Take"',
         noSegs: 'No speech segments detected.',
         batchHeader: (n, s) => `Batch Queue (${n} clips · <span style="color:var(--cyan)">${s}s saved</span>)`,
-        toastDemo: 'Demo take added to Batch!',
+        toastDemo: 'Sample take loaded into Batch!',
         toastBatchLoaded: (n, total) => `${n} file(s) analyzed · ${total} clip(s) in batch.`,
         toastExportOk: (f) => `Exported: ${f}`,
         toastBatchZipOk: (n, fmt) => `Batch .zip exported: ${n} timelines (${fmt}).`,
         toastProOk: 'CutScript Pro activated! Batch .zip & unlimited length unlocked.',
+        toastProRemoved: 'Pro key removed from this browser.',
+        toastPreset: (name) => `Preset "${name}" applied.`,
+        toastAutoCal: (db, floor) => `Threshold calibrated to ${db} dB (noise floor: ${floor} dB).`,
+        analyzingFile: (name, mb) => `Analyzing "${name}" (${mb} MB)...`,
+        scanWav: (pct) => `0-RAM WAV Scan: ${pct}%`,
+        scanStream: (pct) => `16x Streaming Scan: ${pct}%`,
+        errNoExportSegs: 'No active segments to export.',
+        errNoBatchSegs: 'No exportable segments in batch.',
+        errDecodeRam: (name) => `Could not decode "${name}" in RAM. Enable "Force 0-RAM Mode".`,
       },
       fr: {
         brandSub: 'Pour formateurs OBS, podcasteurs & créateurs DaVinci / CapCut',
-        btnDemo: 'Audio de démo',
+        btnDemo: 'Rush exemple',
         btnImport: 'Importer rushs (Batch)',
         heroTitle: 'Coupez 10 rushs OBS ou caméra d’un coup — sans compte, sans upload, sans abonnement.',
         heroSub: 'Conçu pour DaVinci Resolve gratuit, Premiere & CapCut. Double-seuil intelligent anti-coupure de fin de mot + export Batch .zip.',
-        heroCta: 'Licence Pro 39 €',
+        heroCta: 'Licence Pro 39 $',
         dropTitle: 'Glisse 1 ou plusieurs rushs (MP4, MOV, MKV, WAV, MP3) ici',
         dropSub: 'Chargement instantané · Mode 0-RAM automatique > 250 Mo · Export Batch .zip',
         forceStream: 'Forcer Mode 0-RAM',
@@ -749,15 +774,18 @@
         lblPadding: 'Marge de respiration',
         lblMinSpeech: 'Filtre anti-clic (clavier/souris)',
         keptSegments: 'Segments conservés',
+        segsEmpty: 'Charge un ou plusieurs médias pour voir les segments.',
         modalTitle: 'CutScript Pro — Licence à vie',
-        modalSub: '39 € une seule fois · Export Batch .zip & rushs illimités',
+        modalSub: '39 $ une seule fois · Export Batch .zip & rushs illimités',
         paywallMsg: 'L’export Batch .zip et les médias de plus de 5 min nécessitent la licence Pro.',
         buyPro: 'Obtenir ma clé Pro sur Whop (39 $ à vie)',
-        enterLicenseKey: 'Entre une clé de licence valide.',
-        verifyingLicense: 'Vérification de la licence Whop...',
-        licenseNotConfigured: 'Clé API Whop non configurée sur Vercel. Utilise CUTSCRIPT-PRO-TEST pour tester.',
+        enterLicenseKey: 'Entre ta clé de licence Whop.',
+        verifyingLicense: 'Vérification de la licence...',
+        licenseNotConfigured: 'Service de vérification temporairement indisponible. Réessaie dans un instant.',
         licenseNetworkErr: 'Erreur de vérification. Vérifie ta connexion et réessaie.',
-        licenseInvalid: 'Clé Whop invalide ou inactive. Utilise CUTSCRIPT-PRO-TEST pour tester.',
+        licenseInvalid: 'Clé de licence invalide ou inactive.',
+        proActiveNotice: 'Licence Pro active sur ce navigateur.',
+        deactivateBtn: 'Retirer la clé',
         exportPreview: 'Exporter l’aperçu gratuit (5 premières min.)',
         activateLabel: 'Activer une clé existante :',
         activateBtn: 'Activer',
@@ -765,20 +793,31 @@
         guideStep1: '<strong>Exporter :</strong> Télécharge <code>.fcpxml</code> (DaVinci Resolve / Final Cut) ou <code>.xml</code> (Premiere / CapCut Desktop).',
         guideStep2: '<strong>Importer la timeline :</strong> Dans DaVinci Resolve : <code>File → Import → Timeline...</code> (ou <code>File → Import...</code> dans Premiere / CapCut).',
         guideStep3: '<strong>Relier le média :</strong> Si le dossier source n’était pas rempli, indique simplement le dossier de tes vidéos une seule fois.',
+        footerLeft: 'CutScript · Moteur audio 100 % local (Zéro upload)',
+        footerRight: 'FCPXML v1.9 · XMEML v5 · CMX 3600 EDL',
         planFree: 'Gratuit (≤ 5 min)',
         planPro: 'PRO · Illimité',
-        upgradeFree: 'Passer Pro (39 €)',
+        upgradeFree: 'Passer Pro (39 $)',
         upgradePro: 'Licence Pro active',
         play: '▶ Lire',
         pause: '⏸ Pause',
-        waveEmpty: 'Importe un ou plusieurs médias ou clique sur "Audio de démo"',
+        waveEmpty: 'Importe un ou plusieurs médias ou clique sur « Rush exemple »',
         noSegs: 'Aucun segment détecté.',
         batchHeader: (n, s) => `File Batch (${n} rushs · <span style="color:var(--cyan)">${s}s économisés</span>)`,
-        toastDemo: 'Rush de démo ajouté au Batch !',
+        toastDemo: 'Rush exemple ajouté au Batch !',
         toastBatchLoaded: (n, total) => `${n} média(s) analysé(s) · ${total} rush(s) dans le batch.`,
         toastExportOk: (f) => `Export réussi : ${f}`,
         toastBatchZipOk: (n, fmt) => `Export Batch .zip réussi : ${n} timelines (${fmt}).`,
         toastProOk: 'Licence CutScript Pro activée ! Export Batch & illimité débloqués.',
+        toastProRemoved: 'Clé Pro retirée de ce navigateur.',
+        toastPreset: (name) => `Preset « ${name} » appliqué.`,
+        toastAutoCal: (db, floor) => `Seuil auto-calibré à ${db} dB (bruit de fond : ${floor} dB).`,
+        analyzingFile: (name, mb) => `Analyse de « ${name} » (${mb} Mo)...`,
+        scanWav: (pct) => `Lecture WAV 0-RAM : ${pct} %`,
+        scanStream: (pct) => `Scan streaming 16x : ${pct} %`,
+        errNoExportSegs: 'Aucun segment actif exportable.',
+        errNoBatchSegs: 'Aucun segment exportable dans le batch.',
+        errDecodeRam: (name) => `Impossible de décoder « ${name} » en RAM. Coche « Forcer Mode 0-RAM ».`,
       }
     };
     function t(key, ...args) {
@@ -852,6 +891,9 @@
       licenseKeyInput: document.getElementById('licenseKeyInput'),
       btnActivateLicense: document.getElementById('btnActivateLicense'),
       licenseFeedback: document.getElementById('licenseFeedback'),
+      proActiveBox: document.getElementById('proActiveBox'),
+      licenseFormWrap: document.getElementById('licenseFormWrap'),
+      btnDeactivateLicense: document.getElementById('btnDeactivateLicense'),
       btnLangToggle: document.getElementById('btnLangToggle'),
     };
 
@@ -917,7 +959,10 @@
 
     function openLicenseModal(exportType = null) {
       state.pendingExportType = exportType;
-      if (exportType) {
+      el.proActiveBox.classList.toggle('hidden', !state.isPro);
+      el.licenseFormWrap.classList.toggle('hidden', state.isPro);
+      el.btnBuyPro.classList.toggle('hidden', state.isPro);
+      if (exportType && !state.isPro) {
         el.paywallContextMsg.classList.remove('hidden');
         el.btnExport5MinPreview.classList.toggle('hidden', exportType === 'batch_zip');
       } else {
@@ -926,6 +971,14 @@
       }
       el.licenseModal.classList.remove('hidden');
     }
+
+    el.btnDeactivateLicense.addEventListener('click', () => {
+      state.isPro = false;
+      try { localStorage.removeItem('cutscript_pro_key'); } catch (_) {}
+      updatePlanUI();
+      el.licenseModal.classList.add('hidden');
+      showToast(t('toastProRemoved'));
+    });
 
     el.btnUpgrade.addEventListener('click', () => openLicenseModal(null));
     el.btnOpenPricingFromHero.addEventListener('click', () => openLicenseModal(null));
@@ -940,40 +993,36 @@
       }
 
       let valid = false;
-      if (key === LICENSE_CONFIG.demoKey) {
-        valid = true;
-      } else {
-        el.btnActivateLicense.disabled = true;
-        el.licenseFeedback.textContent = t('verifyingLicense');
-        el.licenseFeedback.style.color = '#94a3b8';
-        try {
-          const resp = await fetch(LICENSE_CONFIG.verifyEndpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ licenseKey: key }),
-          });
-          const data = await resp.json().catch(() => ({}));
-          if (resp.status === 503 && data.error === 'WHOP_API_KEY_NOT_CONFIGURED') {
-            el.licenseFeedback.textContent = t('licenseNotConfigured');
-            el.licenseFeedback.style.color = '#fde68a';
-            el.btnActivateLicense.disabled = false;
-            return;
-          }
-          if (!resp.ok) {
-            el.licenseFeedback.textContent = t('licenseNetworkErr');
-            el.licenseFeedback.style.color = '#fda4af';
-            el.btnActivateLicense.disabled = false;
-            return;
-          }
-          valid = Boolean(data && data.valid);
-        } catch (_) {
+      el.btnActivateLicense.disabled = true;
+      el.licenseFeedback.textContent = t('verifyingLicense');
+      el.licenseFeedback.style.color = '#94a3b8';
+      try {
+        const resp = await fetch(LICENSE_CONFIG.verifyEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ licenseKey: key }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.status === 503 && data.error === 'WHOP_API_KEY_NOT_CONFIGURED') {
+          el.licenseFeedback.textContent = t('licenseNotConfigured');
+          el.licenseFeedback.style.color = '#fde68a';
+          el.btnActivateLicense.disabled = false;
+          return;
+        }
+        if (!resp.ok) {
           el.licenseFeedback.textContent = t('licenseNetworkErr');
           el.licenseFeedback.style.color = '#fda4af';
           el.btnActivateLicense.disabled = false;
           return;
         }
+        valid = Boolean(data && data.valid);
+      } catch (_) {
+        el.licenseFeedback.textContent = t('licenseNetworkErr');
+        el.licenseFeedback.style.color = '#fda4af';
         el.btnActivateLicense.disabled = false;
+        return;
       }
+      el.btnActivateLicense.disabled = false;
 
       if (valid) {
         state.isPro = true;
@@ -1138,7 +1187,7 @@
         frameCursor += framesInSlice;
         const pct = Math.min(100, Math.round((frameCursor / totalFrames) * 100));
         el.scanProgressBar.style.width = `${pct}%`;
-        el.scanProgressLabel.textContent = `Lecture WAV 0-RAM : ${pct} %`;
+        el.scanProgressLabel.textContent = t('scanWav', pct);
         await new Promise(r => setTimeout(r, 0));
       }
       el.scanProgressWrap.classList.add('hidden');
@@ -1178,7 +1227,7 @@
           lastBin = curBin;
           const pct = Math.min(100, Math.round((mediaEl.currentTime / duration) * 100));
           el.scanProgressBar.style.width = `${pct}%`;
-          el.scanProgressLabel.textContent = `Scan streaming 16x : ${pct} %`;
+          el.scanProgressLabel.textContent = t('scanStream', pct);
           if (mediaEl.ended || mediaEl.currentTime >= duration - 0.05) { cleanup(); resolve({ rmsDb, duration }); return; }
           requestAnimationFrame(step);
         };
@@ -1321,7 +1370,7 @@
       el.btnPlay.disabled = false;
       el.btnStop.disabled = false;
       el.fileName.textContent = item.clipName;
-      el.fileMeta.textContent = `${item.sampleRate} Hz · ${item.channels} canal(aux) · ${formatTime(item.duration)}`;
+      el.fileMeta.textContent = `${item.sampleRate} Hz · ${item.channels} ch · ${formatTime(item.duration)}`;
       renderBatchList();
       updateStatsAndList();
       drawWaveform();
@@ -1339,7 +1388,7 @@
       el.statCut.textContent = formatTime(keptDuration);
       el.statSaved.textContent = `${savedSec.toFixed(1)}s (${savedPct} %)`;
       el.statSegments.textContent = `${active.length} / ${item.segments.length}`;
-      el.segmentsBadge.textContent = `${item.silences.length} coupe${item.silences.length > 1 ? 's' : ''}`;
+      el.segmentsBadge.textContent = `${item.silences.length} cuts`;
       el.timeDisplay.textContent = `${formatTime(state.currentTime)} / ${formatTime(item.duration)}`;
 
       const canExport = active.length > 0 && item.duration > 0;
@@ -1349,7 +1398,7 @@
       el.btnAutoCalibrate.disabled = !item.rmsDb || item.rmsDb.length === 0;
 
       if (item.segments.length === 0) {
-        el.segmentsList.innerHTML = '<p style="font-size:12px;color:var(--dim);text-align:center;padding:24px 0;margin:0">Aucun segment détecté.</p>';
+        el.segmentsList.innerHTML = `<p style="font-size:12px;color:var(--dim);text-align:center;padding:24px 0;margin:0">${t('noSegs')}</p>`;
         return;
       }
 
@@ -1359,7 +1408,7 @@
             <span><span class="mono" style="color:var(--emerald);margin-right:6px">#${idx + 1}</span><span class="mono">${formatTime(seg.start)} → ${formatTime(seg.end)}</span></span>
             <span class="mono" style="font-size:11px;color:var(--muted)">${(seg.end - seg.start).toFixed(2)}s</span>
           </button>
-          <button type="button" data-toggle-id="${seg.id}" class="seg-toggle" title="Exclure/Inclure" style="background:none;border:none;color:var(--muted);font-size:12px">
+          <button type="button" data-toggle-id="${seg.id}" class="seg-toggle" title="Toggle segment" style="background:none;border:none;color:var(--muted);font-size:12px">
             ${seg.enabled ? '👁' : '🚫'}
           </button>
         </div>
@@ -1581,7 +1630,7 @@
     document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const p = PRESETS[btn.dataset.preset];
-        if (p) { applyParams(p); showToast(`Preset « ${btn.textContent} » appliqué.`); }
+        if (p) { applyParams(p); showToast(t('toastPreset', btn.textContent)); }
       });
     });
 
@@ -1595,7 +1644,7 @@
       el.paramThreshold.value = optimal;
       el.valThreshold.textContent = `${optimal} dB`;
       recomputeAllBatch();
-      showToast(`Seuil auto-calibré à ${optimal} dB (bruit de fond : ${noiseFloor.toFixed(1)} dB).`);
+      showToast(t('toastAutoCal', optimal, noiseFloor.toFixed(1)));
     });
 
     document.querySelectorAll('.zoom-btn').forEach(btn => {
@@ -1678,7 +1727,7 @@
     function executeExport(item, type, limitToFreeWindow) {
       if (!item) return;
       const res = buildExportContent(item, type, limitToFreeWindow);
-      if (!res) { showToast('Aucun segment actif exportable.', 'error'); return; }
+      if (!res) { showToast(t('errNoExportSegs'), 'error'); return; }
       downloadBlob(res.filename, new Blob([res.content], { type: res.mime }));
       showToast(t('toastExportOk', res.filename));
     }
@@ -1738,7 +1787,7 @@
     function exportBatchZip() {
       const fmt = el.batchFormatSelect.value;
       const entries = state.batch.map(it => buildExportContent(it, fmt, false)).filter(Boolean);
-      if (entries.length === 0) { showToast('Aucun segment exportable dans le batch.', 'error'); return; }
+      if (entries.length === 0) { showToast(t('errNoBatchSegs'), 'error'); return; }
       downloadBlob(`cutscript_batch_${fmt}.zip`, buildZipBlob(entries));
       showToast(t('toastBatchZipOk', entries.length, fmt));
     }
@@ -1753,7 +1802,7 @@
       const mediaUrl = URL.createObjectURL(file);
       const isVideo = file.type.startsWith('video/');
       const sizeMb = file.size / (1024 * 1024);
-      el.fileName.textContent = `Analyse de « ${file.name} » (${sizeMb.toFixed(1)} Mo)...`;
+      el.fileName.textContent = t('analyzingFile', file.name, sizeMb.toFixed(1));
 
       if (file.name.toLowerCase().endsWith('.wav')) {
         const wavRes = await tryChunkedWavScan(file);
@@ -1789,7 +1838,7 @@
           segments: [], silences: [], audioBuffer: audioBuf, mediaUrl, isVideo, useMediaElement: isVideo,
         };
       } catch (_) {
-        showToast(`Impossible de décoder « ${file.name} » en RAM. Coche « Forcer Mode 0-RAM ».`, 'error');
+        showToast(t('errDecodeRam', file.name), 'error');
         return null;
       }
     }
@@ -1838,7 +1887,7 @@
         data[i] = sVal;
       }
       const item = {
-        id: Date.now() + Math.random(), clipName: `demo_cours_obs_${state.batch.length + 1}.wav`,
+        id: Date.now() + Math.random(), clipName: `sample_obs_take_${state.batch.length + 1}.wav`,
         duration: dur, sampleRate: sr, channels: 1, rmsDb: computeRmsBins(buf),
         segments: [], silences: [], audioBuffer: buf, mediaUrl: null, isVideo: false, useMediaElement: false,
       };
