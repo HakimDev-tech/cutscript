@@ -272,6 +272,201 @@
       }
       #waveCanvas { height: 212px; }
     }
+
+    /* Layout and responsive corrections — preserve the existing visual system */
+    .header-inner,
+    .brand,
+    .actions,
+    .hero,
+    .drop-inner,
+    .drop-left,
+    .transport,
+    .transport-left,
+    .workspace-grid,
+    .col-stack,
+    .card,
+    .toast {
+      min-width: 0;
+    }
+
+    .hero > div:first-child {
+      flex: 1 1 20rem;
+      min-width: 0;
+    }
+    .hero > div:last-child {
+      display: flex;
+      flex: 0 1 auto;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .drop-inner,
+    .transport,
+    .transport-left {
+      flex-wrap: wrap;
+    }
+    .drop-left > div:last-child,
+    .export-btn > *,
+    .seg-row > *,
+    .batch-row > * {
+      min-width: 0;
+    }
+    .drop-inner > label {
+      max-width: 100%;
+      flex: 0 1 auto;
+    }
+    .actions > .btn,
+    .actions > label[for="fileInput"] {
+      min-width: 0;
+    }
+    .actions > label[for="fileInput"] {
+      white-space: normal;
+    }
+    .input-box,
+    select,
+    input,
+    button {
+      max-width: 100%;
+    }
+    .workspace-grid > *,
+    .col-stack > * {
+      min-width: 0;
+    }
+    .export-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .export-btn {
+      gap: 10px;
+    }
+    .export-btn > span,
+    .export-btn > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .seg-row,
+    .batch-row {
+      flex-wrap: wrap;
+    }
+    .seg-seek {
+      min-width: 0;
+    }
+    .modal-backdrop {
+      overflow-y: auto;
+      align-items: flex-start;
+    }
+    .modal-card {
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      margin-block: auto;
+    }
+
+    @media (max-width: 639px) {
+      .container { padding-inline: 14px; }
+      .header-inner { gap: 12px; }
+      .actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .actions > .btn,
+      .actions > label[for="fileInput"] {
+        width: 100%;
+      }
+      .hero { gap: 12px; }
+      .hero > div:last-child {
+        width: 100%;
+      }
+      .hero > div:last-child .btn:first-child {
+        flex: 1 1 auto;
+      }
+      .drop-left {
+        align-items: flex-start;
+      }
+      .drop-inner > label {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .kpi-grid { gap: 8px; }
+      .card { padding: 12px; }
+      .transport-left { gap: 6px; }
+      .time-pill { padding: 7px 8px; }
+      .wave-header { align-items: flex-start; }
+      .legend { gap: 7px; }
+      .export-grid { grid-template-columns: minmax(0, 1fr); }
+      .modal-backdrop { padding: 10px; }
+      .modal-card {
+        max-height: calc(100dvh - 20px);
+        padding: 16px;
+      }
+    }
+
+    @media (min-width: 640px) and (max-width: 767px) {
+      .header-inner { align-items: flex-start; }
+      .actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .hero > div:last-child { flex-shrink: 0; }
+      .export-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .transport { align-items: flex-start; }
+    }
+
+    @media (min-width: 768px) and (max-width: 1099px) {
+      .header-inner {
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .actions {
+        flex: 1 1 100%;
+        justify-content: flex-end;
+      }
+      .workspace-grid { grid-template-columns: minmax(0, 1fr); }
+      .workspace-grid > .col-stack:last-child {
+        position: static;
+        max-height: none;
+        overflow: visible;
+      }
+      .export-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 1100px) {
+      .header-inner {
+        flex-wrap: nowrap;
+        gap: 20px;
+      }
+      .actions {
+        flex: 0 1 auto;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1.6fr) minmax(280px, 340px);
+        gap: clamp(16px, 2vw, 22px);
+      }
+      .workspace-grid > .col-stack:last-child {
+        position: sticky;
+        top: 78px;
+        max-height: calc(100dvh - 96px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .export-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 1280px) {
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1.65fr) minmax(320px, 360px);
+      }
+    }
+
+    @media (max-width: 360px) {
+      .brand-title { gap: 6px; }
+      .brand-title h1 { font-size: 15px; }
+      .badge { font-size: 9px; padding-inline: 6px; }
+      .kpi-val { font-size: 14px; }
+      .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
   </style>
 </head>
 <body>
