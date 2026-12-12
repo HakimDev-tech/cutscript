@@ -86,6 +86,7 @@
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       min-height: 40px; padding: 8px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      text-decoration: none;
       border: 1px solid #334155; background: #1e293b; color: #e2e8f0; transition: 0.15s;
       min-width: 0; text-align: center;
     }
@@ -272,201 +273,6 @@
       }
       #waveCanvas { height: 212px; }
     }
-
-    /* Layout and responsive corrections — preserve the existing visual system */
-    .header-inner,
-    .brand,
-    .actions,
-    .hero,
-    .drop-inner,
-    .drop-left,
-    .transport,
-    .transport-left,
-    .workspace-grid,
-    .col-stack,
-    .card,
-    .toast {
-      min-width: 0;
-    }
-
-    .hero > div:first-child {
-      flex: 1 1 20rem;
-      min-width: 0;
-    }
-    .hero > div:last-child {
-      display: flex;
-      flex: 0 1 auto;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .drop-inner,
-    .transport,
-    .transport-left {
-      flex-wrap: wrap;
-    }
-    .drop-left > div:last-child,
-    .export-btn > *,
-    .seg-row > *,
-    .batch-row > * {
-      min-width: 0;
-    }
-    .drop-inner > label {
-      max-width: 100%;
-      flex: 0 1 auto;
-    }
-    .actions > .btn,
-    .actions > label[for="fileInput"] {
-      min-width: 0;
-    }
-    .actions > label[for="fileInput"] {
-      white-space: normal;
-    }
-    .input-box,
-    select,
-    input,
-    button {
-      max-width: 100%;
-    }
-    .workspace-grid > *,
-    .col-stack > * {
-      min-width: 0;
-    }
-    .export-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .export-btn {
-      gap: 10px;
-    }
-    .export-btn > span,
-    .export-btn > div {
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-    .seg-row,
-    .batch-row {
-      flex-wrap: wrap;
-    }
-    .seg-seek {
-      min-width: 0;
-    }
-    .modal-backdrop {
-      overflow-y: auto;
-      align-items: flex-start;
-    }
-    .modal-card {
-      max-height: calc(100dvh - 32px);
-      overflow-y: auto;
-      margin-block: auto;
-    }
-
-    @media (max-width: 639px) {
-      .container { padding-inline: 14px; }
-      .header-inner { gap: 12px; }
-      .actions {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-      .actions > .btn,
-      .actions > label[for="fileInput"] {
-        width: 100%;
-      }
-      .hero { gap: 12px; }
-      .hero > div:last-child {
-        width: 100%;
-      }
-      .hero > div:last-child .btn:first-child {
-        flex: 1 1 auto;
-      }
-      .drop-left {
-        align-items: flex-start;
-      }
-      .drop-inner > label {
-        width: 100%;
-        justify-content: flex-start;
-      }
-      .kpi-grid { gap: 8px; }
-      .card { padding: 12px; }
-      .transport-left { gap: 6px; }
-      .time-pill { padding: 7px 8px; }
-      .wave-header { align-items: flex-start; }
-      .legend { gap: 7px; }
-      .export-grid { grid-template-columns: minmax(0, 1fr); }
-      .modal-backdrop { padding: 10px; }
-      .modal-card {
-        max-height: calc(100dvh - 20px);
-        padding: 16px;
-      }
-    }
-
-    @media (min-width: 640px) and (max-width: 767px) {
-      .header-inner { align-items: flex-start; }
-      .actions {
-        width: 100%;
-        justify-content: flex-start;
-      }
-      .hero > div:last-child { flex-shrink: 0; }
-      .export-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .transport { align-items: flex-start; }
-    }
-
-    @media (min-width: 768px) and (max-width: 1099px) {
-      .header-inner {
-        flex-wrap: wrap;
-        align-items: center;
-      }
-      .actions {
-        flex: 1 1 100%;
-        justify-content: flex-end;
-      }
-      .workspace-grid { grid-template-columns: minmax(0, 1fr); }
-      .workspace-grid > .col-stack:last-child {
-        position: static;
-        max-height: none;
-        overflow: visible;
-      }
-      .export-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-
-    @media (min-width: 1100px) {
-      .header-inner {
-        flex-wrap: nowrap;
-        gap: 20px;
-      }
-      .actions {
-        flex: 0 1 auto;
-        justify-content: flex-end;
-        gap: 8px;
-      }
-      .workspace-grid {
-        grid-template-columns: minmax(0, 1.6fr) minmax(280px, 340px);
-        gap: clamp(16px, 2vw, 22px);
-      }
-      .workspace-grid > .col-stack:last-child {
-        position: sticky;
-        top: 78px;
-        max-height: calc(100dvh - 96px);
-        overflow-y: auto;
-        overscroll-behavior: contain;
-      }
-      .export-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-
-    @media (min-width: 1280px) {
-      .workspace-grid {
-        grid-template-columns: minmax(0, 1.65fr) minmax(320px, 360px);
-      }
-    }
-
-    @media (max-width: 360px) {
-      .brand-title { gap: 6px; }
-      .brand-title h1 { font-size: 15px; }
-      .badge { font-size: 9px; padding-inline: 6px; }
-      .kpi-val { font-size: 14px; }
-      .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
   </style>
 </head>
 <body>
@@ -513,7 +319,7 @@
       </div>
       <div style="display:flex;align-items:center;gap:8px">
         <button id="btnOpenPricingFromHero" type="button" class="btn btn-white" data-i18n="heroCta">Pro License $39</button>
-        <button id="btnDismissHero" type="button" class="btn" title="Masquer" style="padding:6px">✕</button>
+        <button id="btnDismissHero" type="button" class="btn" title="Dismiss" aria-label="Dismiss" style="min-width:40px;padding:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
       </div>
     </section>
 
@@ -598,7 +404,7 @@
               <button id="btnPlay" type="button" disabled class="btn btn-primary">
                 <span id="playLabel">▶ Lire</span>
               </button>
-              <button id="btnStop" type="button" disabled class="btn" title="Revenir au début">↺</button>
+              <button id="btnStop" type="button" disabled class="btn" title="Back to start" aria-label="Back to start" style="min-width:40px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
               <span id="timeDisplay" class="time-pill">00:00.0 / 00:00.0</span>
               <span class="shortcuts-hint" data-i18n="shortcuts">Space: Play/Pause · ←/→: ±1s</span>
             </div>
@@ -745,10 +551,10 @@
         <div class="card" style="display:flex;flex-direction:column;gap:10px;flex:1">
           <div style="display:flex;align-items:center;justify-content:space-between">
             <h2 style="margin:0;font-size:14px;color:#fff" data-i18n="keptSegments">Kept Segments</h2>
-            <span id="segmentsBadge" class="mono" style="font-size:11px;color:var(--muted)">0 coupes</span>
+            <span id="segmentsBadge" class="mono" style="font-size:11px;color:var(--muted)">0 cuts</span>
           </div>
           <div id="segmentsList" class="scroll-list">
-            <p style="font-size:12px;color:var(--dim);text-align:center;padding:24px 0;margin:0" data-i18n="segsEmpty">Load one or more media files to inspect segments.</p>
+            <p style="font-size:12px;color:var(--dim);text-align:center;padding:56px 0;margin:0" data-i18n="segsEmpty">Load one or more media files to inspect segments.</p>
           </div>
         </div>
       </div>
@@ -770,14 +576,14 @@
           <h3 style="margin:0;font-size:16px;color:#fff" data-i18n="modalTitle">CutScript Pro — Lifetime License</h3>
           <p style="margin:3px 0 0;font-size:12px;color:var(--muted)" data-i18n="modalSub">$39 one-time · Batch .zip export &amp; unlimited length</p>
         </div>
-        <button id="btnCloseLicenseModal" type="button" style="background:none;border:none;color:var(--muted);font-size:16px">✕</button>
+        <button id="btnCloseLicenseModal" type="button" aria-label="Close" style="background:none;border:none;color:var(--muted);width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
       </div>
 
       <div id="paywallContextMsg" class="hidden" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:10px;font-size:12px;color:#fde68a">
         <span data-i18n="paywallMsg">Batch .zip export and clips longer than 5 min require a Pro license.</span>
       </div>
 
-      <a id="btnBuyPro" href="https://whop.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="justify-content:center;padding:10px">
+      <a id="btnBuyPro" href="https://whop.com/hk-tech-products/cutscript-pro-lifetime-license" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="justify-content:center;padding:10px">
         <span data-i18n="buyPro">Get Pro Key ($39 lifetime)</span>
       </a>
       <button id="btnExport5MinPreview" type="button" class="btn hidden" style="justify-content:center">
@@ -805,7 +611,7 @@
       freeLimitSec: 300,
       provider: 'whop',
       verifyEndpoint: '/api/verify-license',
-      checkoutUrl: 'https://whop.com',
+      checkoutUrl: 'https://whop.com/hk-tech-products/cutscript-pro-lifetime-license',
     };
 
     const FPS_PROFILES = {
@@ -1565,7 +1371,7 @@
       el.btnPlay.disabled = false;
       el.btnStop.disabled = false;
       el.fileName.textContent = item.clipName;
-      el.fileMeta.textContent = `${item.sampleRate} Hz · ${item.channels} ch · ${formatTime(item.duration)}`;
+      el.fileMeta.textContent = `${item.sampleRate} Hz · ${item.channels} canal(aux) · ${formatTime(item.duration)}`;
       renderBatchList();
       updateStatsAndList();
       drawWaveform();
@@ -1583,7 +1389,7 @@
       el.statCut.textContent = formatTime(keptDuration);
       el.statSaved.textContent = `${savedSec.toFixed(1)}s (${savedPct} %)`;
       el.statSegments.textContent = `${active.length} / ${item.segments.length}`;
-      el.segmentsBadge.textContent = `${item.silences.length} cuts`;
+      el.segmentsBadge.textContent = `${item.silences.length} coupe${item.silences.length > 1 ? 's' : ''}`;
       el.timeDisplay.textContent = `${formatTime(state.currentTime)} / ${formatTime(item.duration)}`;
 
       const canExport = active.length > 0 && item.duration > 0;
@@ -1603,7 +1409,7 @@
             <span><span class="mono" style="color:var(--emerald);margin-right:6px">#${idx + 1}</span><span class="mono">${formatTime(seg.start)} → ${formatTime(seg.end)}</span></span>
             <span class="mono" style="font-size:11px;color:var(--muted)">${(seg.end - seg.start).toFixed(2)}s</span>
           </button>
-          <button type="button" data-toggle-id="${seg.id}" class="seg-toggle" title="Toggle segment" style="background:none;border:none;color:var(--muted);font-size:12px">
+          <button type="button" data-toggle-id="${seg.id}" class="seg-toggle" title="Exclure/Inclure" style="background:none;border:none;color:var(--muted);font-size:12px">
             ${seg.enabled ? '👁' : '🚫'}
           </button>
         </div>
