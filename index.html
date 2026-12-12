@@ -272,6 +272,126 @@
       }
       #waveCanvas { height: 212px; }
     }
+  
+ 
+    /* Layout-only corrections — preserve the existing CutScript visual system. */
+    body { min-width: 320px; }
+    .container, main, header, footer { min-width: 0; }
+    main.container { width: 100%; }
+    .header-inner, .brand, .actions, .hero, .drop-inner, .drop-left,
+    .workspace-grid, .col-stack, .wave-header, .transport, .transport-left {
+      min-width: 0;
+    }
+    .hero > div:first-child { min-width: 0; flex: 1 1 420px; }
+    .hero > div:last-child { min-width: 0; flex: 0 1 auto; flex-wrap: wrap; }
+    .actions { min-width: 0; }
+    .actions > * { min-width: 0; }
+    .workspace-grid > *, .kpi-grid > *, .export-grid > * { min-width: 0; }
+    .kpi-val { overflow-wrap: anywhere; }
+    .wave-scroll { max-width: 100%; overscroll-behavior-x: contain; }
+    .wave-scroll canvas { max-width: 100%; }
+    .scroll-list { min-width: 0; overscroll-behavior: contain; }
+    .seg-row > *, .batch-row > * { min-width: 0; }
+    .input-box, select, input[type="text"] { max-width: 100%; }
+    .modal-backdrop { overflow-y: auto; }
+    .modal-card { min-width: 0; max-height: calc(100dvh - 32px); overflow-y: auto; }
+    #licenseKeyInput { min-width: 0; }
+    #batchCard > div:first-child > div:last-child,
+    .workspace-grid .card > div:first-child > div:last-child { min-width: 0; flex-wrap: wrap; }
+
+    @media (max-width: 639px) {
+      .container { padding-inline: 14px; }
+      .header-inner { gap: 12px; padding-block: 12px; }
+      .brand { align-items: flex-start; }
+      .brand-sub { overflow-wrap: anywhere; }
+      .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .actions > .btn, .actions > label[for="fileInput"] { width: 100%; }
+      .actions > label[for="fileInput"] { grid-column: 1 / -1; }
+      main { padding-block: 14px 28px; gap: 12px; }
+      .card { padding: 12px; }
+      .hero { gap: 10px; padding: 13px; }
+      .hero > div:last-child { width: 100%; }
+      .hero > div:last-child .btn-white { flex: 1 1 auto; }
+      .drop-left { align-items: flex-start; }
+      .drop-inner > label { width: 100%; justify-content: flex-start; }
+      .kpi-grid { gap: 8px; }
+      .kpi-grid .card { padding: 11px; }
+      .kpi-label { line-height: 1.35; }
+      .kpi-val { font-size: clamp(13px, 4vw, 16px); }
+      .wave-header { align-items: flex-start; }
+      .wave-header > div:last-child { flex-wrap: wrap; }
+      .transport { align-items: stretch; }
+      .transport-left { gap: 7px; }
+      .time-pill { max-width: 100%; white-space: normal; }
+      .transport > label { width: 100%; }
+      .export-grid { grid-template-columns: minmax(0, 1fr); }
+      #batchCard > div:first-child { align-items: flex-start !important; }
+      #batchCard > div:first-child > div:last-child { width: 100%; }
+      #batchFormatSelect { flex: 1 1 100%; width: 100%; }
+      #btnExportBatchZip { flex: 1 1 100%; }
+      .workspace-grid { gap: 12px; }
+      .col-stack { gap: 12px; }
+      .workspace-grid > .col-stack:last-child { position: static; max-height: none; overflow: visible; }
+      .workspace-grid > .col-stack:last-child .scroll-list { max-height: 260px; }
+      .scroll-list { max-height: 220px; }
+      .preset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .modal-backdrop { align-items: flex-start; padding: 12px; }
+      .modal-card { padding: 16px; gap: 12px; }
+      #licenseFormWrap > div { flex-wrap: wrap; }
+      #licenseKeyInput { flex: 1 1 180px; }
+      #btnActivateLicense { flex: 0 0 auto; }
+      footer .container { gap: 6px; }
+      footer .container > span { overflow-wrap: anywhere; }
+    }
+
+    @media (min-width: 640px) and (max-width: 1023px) {
+      .container { padding-inline: 22px; }
+      .header-inner { align-items: flex-start; }
+      .actions { width: 100%; justify-content: flex-start; }
+      .actions > * { flex: 0 1 auto; }
+      .hero { gap: 14px; }
+      .workspace-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .workspace-grid > .col-stack:last-child { position: static; max-height: none; overflow: visible; }
+      .workspace-grid > .col-stack:last-child .scroll-list { max-height: 280px; }
+      .card { padding: 15px; }
+      #batchCard > div:first-child { align-items: flex-start !important; }
+      #batchCard > div:first-child > div:last-child { flex-wrap: wrap; }
+    }
+
+    @media (min-width: 1024px) {
+      .header-inner { gap: 18px; }
+      .actions { justify-content: flex-end; flex-wrap: wrap; }
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(290px, 360px);
+        align-items: start;
+        gap: clamp(16px, 2vw, 24px);
+      }
+      .workspace-grid > .col-stack:last-child {
+        position: static;
+        max-height: none;
+        overflow: visible;
+      }
+      .workspace-grid > .col-stack:last-child .scroll-list { max-height: 300px; }
+    }
+
+    @media (min-width: 1280px) {
+      .workspace-grid > .col-stack:last-child {
+        position: sticky;
+        top: 78px;
+        max-height: calc(100vh - 96px);
+        overflow-y: auto;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .container { padding-inline: 11px; }
+      .actions { gap: 6px; }
+      .actions .btn { padding-inline: 7px; font-size: 11px; }
+      .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+      .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wave-header > div:last-child { gap: 4px; }
+    }
+
   </style>
 </head>
 <body>
