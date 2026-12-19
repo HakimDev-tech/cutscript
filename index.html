@@ -925,6 +925,24 @@
     };
 
     el.btnBuyPro.href = LICENSE_CONFIG.checkoutUrl;
+    el.btnBuyPro.addEventListener('click', () => trackEvent('checkout_started', { checkout_provider: 'whop', product_id: 'cutscript_pro_lifetime' }));
+
+    // GA4 product analytics: never send filenames, media contents, transcripts, or license keys.
+    function trackEvent(eventName, params = {}) {
+      if (typeof window.gtag !== 'function') return;
+      window.gtag('event', eventName, {
+        ...params,
+        app_name: 'CutScript',
+        app_version: 'web',
+      });
+    }
+
+    function getMediaCategory(file) {
+      if (!file || !file.type) return 'unknown';
+      if (file.type.startsWith('video/')) return 'video';
+      if (file.type.startsWith('audio/')) return 'audio';
+      return 'other';
+    }
 
     function activeItem() {
       return state.batch.find(item => item.id === state.activeId) || null;
@@ -985,6 +1003,7 @@
     });
 
     function openLicenseModal(exportType = null) {
+      trackEvent('pricing_viewed', { pricing_context: exportType ? 'export_limit' : 'upgrade' });
       state.pendingExportType = exportType;
       el.proActiveBox.classList.toggle('hidden', !state.isPro);
       el.licenseFormWrap.classList.toggle('hidden', state.isPro);
@@ -1807,7 +1826,9 @@
       if (!item) return;
       const res = buildExportContent(item, type, limitToFreeWindow);
       if (!res) { showToast(t('errNoExportSegs'), 'error'); return; }
+      trackEvent('export_clicked', { export_format: type, export_scope: 'single', is_pro: state.isPro, limited_preview: Boolean(limitToFreeWindow) });
       downloadBlob(res.filename, new Blob([res.content], { type: res.mime }));
+      trackEvent('export_completed', { export_format: type, export_scope: 'single' });
       showToast(t('toastExportOk', res.filename));
     }
 
@@ -1867,7 +1888,9 @@
       const fmt = el.batchFormatSelect.value;
       const entries = state.batch.map(it => buildExportContent(it, fmt, false)).filter(Boolean);
       if (entries.length === 0) { showToast(t('errNoBatchSegs'), 'error'); return; }
+      trackEvent('export_clicked', { export_format: fmt, export_scope: 'batch_zip', clip_count: entries.length, is_pro: state.isPro });
       downloadBlob(`cutscript_batch_${fmt}.zip`, buildZipBlob(entries));
+      trackEvent('export_completed', { export_format: fmt, export_scope: 'batch_zip', clip_count: entries.length });
       showToast(t('toastBatchZipOk', entries.length, fmt));
     }
 
@@ -1943,14 +1966,18 @@
     async function loadFiles(fileList) {
       const files = Array.from(fileList || []);
       if (files.length === 0) return;
+      const mediaCategories = [...new Set(files.map(getMediaCategory))];
+      trackEvent('file_selected', { file_count: files.length, media_category: mediaCategories.length === 1 ? mediaCategories[0] : 'mixed' });
       stopPlayback(true);
       clearStatsDisplay();
       let lastAddedId = null;
       let addedCount = 0;
       for (const f of files) {
+        trackEvent('processing_started', { media_category: getMediaCategory(f) });
         const item = await processSingleFile(f);
         if (item) {
           computeSegmentsForItem(item);
+          trackEvent('processing_completed', { media_category: getMediaCategory(f), duration_seconds: Math.round(item.duration), segment_count: item.segments.length });
           state.batch.push(item);
           lastAddedId = item.id;
           addedCount++;
@@ -1965,12 +1992,17 @@
       }
     }
 
-    el.fileInput.addEventListener('change', e => loadFiles(e.target.files));
+    el.fileInput.addEventListener('change', e => {
+      loadFiles(e.target.files);
+      // Allow selecting the same file again and recording a fresh selection event.
+      e.target.value = '';
+    });
     ['dragenter', 'dragover'].forEach(evt => el.dropZone.addEventListener(evt, e => { e.preventDefault(); el.dropZone.classList.add('dragover'); }));
     ['dragleave', 'drop'].forEach(evt => el.dropZone.addEventListener(evt, e => { e.preventDefault(); el.dropZone.classList.remove('dragover'); }));
     el.dropZone.addEventListener('drop', e => loadFiles(e.dataTransfer?.files));
 
     el.btnDemo.addEventListener('click', () => {
+      trackEvent('demo_loaded', { demo_type: 'sample_audio' });
       stopPlayback(true);
       const ctx = ensureAudioContext();
       const sr = ctx.sampleRate, dur = 16.0;
